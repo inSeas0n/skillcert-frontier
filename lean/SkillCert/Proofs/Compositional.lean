@@ -1,6 +1,7 @@
 /-
-  SkillCert.Proofs.Compositional — 5-Pillar Compositional Safety Crown, Anti-Goodhart Dual-TCB,
-  `ConstellationCore.RatQ.mkNorm` Canonical Bridge & `WireJson` LF Hygiene (`arXiv:2611.40028`).
+  SkillCert.Proofs.Compositional — 5-Pillar Compositional Safety Crown (100% Carrier-Free &
+  Constructively Inhabited), Anti-Goodhart Dual-TCB, `ConstellationCore.RatQ.mkNorm` Canonical
+  Bridge & `WireJson` LF Hygiene (`arXiv:2611.40028`).
 -/
 import Vendor.ConstellationCoreSingle
 import SkillCert.Spec.SecuritySpec
@@ -54,24 +55,27 @@ theorem skillcert_wire_json_lf_hygiene (cs : List Char) :
     WireJson.noRawCrLfChars (WireJson.escapeJsonChars cs) = true :=
   WireJson.escapeJsonChars_noRawCrLf cs
 
-/-- Five-Pillar Compositional Admission Safety Crown Theorem (`arXiv:2611.40028`):
+/-- Five-Pillar Compositional Admission Safety Crown Theorem (`arXiv:2611.40028`, 100% carrier-free
+    and constructively inhabited — zero `LogLaw` assumption required):
     Simultaneously certifies:
     1. Anytime-valid paired betting with futility stopping obeys `P(admit_fut) ≤ α` (Prop. 1),
     2. Deployed level `min(α_t, α · q̂_k)` obeys BOTH e-LOND library cap and learned-schedule lineage cap (Prop. 3 + Thm. 10),
-    3. Level-tuned geometric grid bet `λ_j = ρ^{j+1}/m_0` is strictly admissible for every `j` (Thm. 11),
-    4. Constructive Gibbs' inequality `KL(π || q̂) ≥ 0` holds for the learned schedule (Thm. 7 + Thm. 10),
-    5. Commit-reveal state machine preserves `CommitRevealSafetyInv` across all reachable states (Sec. 4.1, 4.4). -/
+    3. Learned Laplace schedule `q̂` sums identically to `1` and satisfies `LineageSpendingSpec α q̂` under arbitrary/adversarial counts (Thm. 10(a)),
+    4. Level-tuned geometric grid bet `λ_j = ρ^{j+1}/m_0` is strictly admissible for every `j` (Thm. 11),
+    5. Constructive rational Gibbs tangent bracket `0 ≤ klTangentLo π q̂ ≤ klTangentHi π q̂` (`GibbsKLNonnegSpec`) and Eq. (4) `QInterval` price enclosure hold (Thm. 7 + Thm. 10),
+    6. Commit-reveal state machine preserves `CommitRevealSafetyInv` across all reachable states (Sec. 4.1, 4.4). -/
 theorem skillcert_five_pillar_crown
     {N : Nat} (hN : 0 < N)
-    {alpha eps gammaT m0 Lval : RatQ}
+    {alpha eps gammaT m0 Lval lBar logInvM0 : RatQ}
     {prevAdmissions b0 t0 k0 r0 j : Nat}
     {counts : Fin N → Nat} {kAttempt : Fin N}
     {t : BettingTree} (mask : RatQ → Bool)
-    (logLaw : LogLaw) (pi : Fin N → RatQ)
+    (pi : Fin N → RatQ)
     (skillBytes secret salt theta beacon arm0 arm1 : List Nat)
     (halpha0 : RatQ.le RatQ.zero alpha)
     (heps0 : RatQ.lt RatQ.zero eps) (heps1 : RatQ.le eps RatQ.one)
     (hm0Pos : RatQ.lt RatQ.zero m0) (hLPos : RatQ.lt RatQ.zero Lval)
+    (hM0Nonneg : RatQ.le RatQ.zero logInvM0)
     (hpiPos : ∀ i, RatQ.lt RatQ.zero (pi i))
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one)
     (htValid : ValidNullBettingTree alpha t)
@@ -86,7 +90,9 @@ theorem skillcert_five_pillar_crown
     DeployedLevelCapSpec (elondLevel alpha gammaT prevAdmissions) (lineageLevel alpha (qHat kAttempt)) dep ∧
     LineageSpendingSpec alpha qHat ∧
     AdmissibleBetSpec (gridLam Lval m0 hLPos hm0Pos j) m0 ∧
-    RatQ.le RatQ.zero (klLog logLaw pi qHat hpiPos hqPos) ∧
+    (RatQ.le RatQ.zero (klTangentLo pi qHat) ∧
+      RatQ.le (klTangentLo pi qHat) (klTangentHi pi qHat hqPos) ∧
+      ResubmissionPriceSpec lBar (thm7PriceQInterval lBar logInvM0 hM0Nonneg)) ∧
     (∀ s : RegistryState,
       Reachable (registryTransSys b0 t0 k0 r0 skillBytes secret salt theta beacon arm0 arm1) s →
       CommitRevealSafetyInv b0 t0 k0 skillBytes secret salt theta beacon arm0 arm1 s) := by
@@ -97,11 +103,74 @@ theorem skillcert_five_pillar_crown
           (thm11_gridLam_strictly_admissible hLPos hm0Pos j).2.2,
           ?_,
           commit_reveal_invariant_reachable b0 t0 k0 r0 skillBytes secret salt theta beacon arm0 arm1⟩
-  exact gibbs_kl_nonneg logLaw pi qHat hpiPos hqPos
+  refine ⟨?_, (RatInterval.contains_lo (klTangentQInterval pi qHat hpiPos hqPos)).2,
+          thm7_rat_price_enclosure lBar logInvM0 lBar hM0Nonneg (RatQ.le_refl lBar)
+            (RatInterval.contains_lo (thm7PriceQInterval lBar logInvM0 hM0Nonneg)).2⟩
+  exact klTangentLo_gibbs_nonneg pi qHat
     ⟨fun i => RatQ.le_of_lt (hpiPos i),
      hpiSum,
      hqPos,
      RatQ.le_of_eqv (thm10_learned_sched_sum_one hN eps counts)⟩
+
+/-- Constructive Inhabitation Witness for `skillcert_five_pillar_crown`:
+    Explicitly instantiates every hypothesis of `skillcert_five_pillar_crown` on concrete finite
+    inputs (`N = 2`, `α = 1/20`, `ε = 1/10`, `m_0 = 1/2`, `L = 5`, `counts = (3, 1)`, `π = (1/2, 1/2)`),
+    machine-proving that the crown theorem's hypotheses are constructively inhabited and non-vacuous! -/
+theorem skillcert_five_pillar_crown_inhabited_witness :
+    let hN : 0 < 2 := by decide
+    let alpha := scMkQ 1 20
+    let eps := scMkQ 1 10
+    let gammaT := scMkQ 1 5
+    let m0 := scMkQ 1 2
+    let Lval := RatQ.ofInt 5
+    let lBar := RatQ.ofInt 3
+    let logInvM0 := scMkQ 7 10
+    let counts : Fin 2 → Nat := fun i => if i.val = 0 then 3 else 1
+    let pi : Fin 2 → RatQ := fun _ => scMkQ 1 2
+    let t : BettingTree := BettingTree.stop RatQ.one false false
+    let qHat := learnedSched 2 hN eps counts
+    let kAttempt : Fin 2 := ⟨0, by decide⟩
+    let dep := deployedLevel alpha gammaT (qHat kAttempt) 0
+    have hLPos : RatQ.lt RatQ.zero Lval := by decide
+    have hm0Pos : RatQ.lt RatQ.zero m0 := by decide
+    have hM0Nonneg : RatQ.le RatQ.zero logInvM0 := by decide
+    have heps0 : RatQ.lt RatQ.zero eps := by decide
+    have heps1 : RatQ.le eps RatQ.one := by decide
+    have hqPos : ∀ i : Fin 2, RatQ.lt RatQ.zero (qHat i) := fun i =>
+      RatQ.lt_of_lt_of_le
+        (thm10_learned_sched_ge_floor hN heps0 heps1 counts i).1
+        (thm10_learned_sched_ge_floor hN heps0 heps1 counts i).2
+    VilleAdmitBoundSpec alpha (treeAdmitProb (applyFutilityMask (fun _ => false) t)) ∧
+    DeployedLevelCapSpec (elondLevel alpha gammaT 0) (lineageLevel alpha (qHat kAttempt)) dep ∧
+    LineageSpendingSpec alpha qHat ∧
+    AdmissibleBetSpec (gridLam Lval m0 hLPos hm0Pos 0) m0 ∧
+    (RatQ.le RatQ.zero (klTangentLo pi qHat) ∧
+      RatQ.le (klTangentLo pi qHat) (klTangentHi pi qHat hqPos) ∧
+      ResubmissionPriceSpec lBar (thm7PriceQInterval lBar logInvM0 hM0Nonneg)) ∧
+    (∀ s : RegistryState,
+      Reachable (registryTransSys 10 0 0 0 [0x61] [0x62] [0x63] [0x64] [0x65] [0x66] [0x67]) s →
+      CommitRevealSafetyInv 10 0 0 [0x61] [0x62] [0x63] [0x64] [0x65] [0x66] [0x67] s) := by
+  have hN : 0 < 2 := by decide
+  have halpha0 : RatQ.le RatQ.zero (scMkQ 1 20) := by decide
+  have heps0 : RatQ.lt RatQ.zero (scMkQ 1 10) := by decide
+  have heps1 : RatQ.le (scMkQ 1 10) RatQ.one := by decide
+  have hm0Pos : RatQ.lt RatQ.zero (scMkQ 1 2) := by decide
+  have hLPos : RatQ.lt RatQ.zero (RatQ.ofInt 5) := by decide
+  have hM0Nonneg : RatQ.le RatQ.zero (scMkQ 7 10) := by decide
+  have hpiPos : ∀ _ : Fin 2, RatQ.lt RatQ.zero (scMkQ 1 2) := fun _ => by decide
+  have hpiSum : RatQ.eqv (sumFinRatQ (fun _ : Fin 2 => scMkQ 1 2)) RatQ.one := by decide
+  have htValid : ValidNullBettingTree (scMkQ 1 20) (BettingTree.stop RatQ.one false false) :=
+    ValidNullBettingTree.stop (by decide) (fun h => Bool.noConfusion h) (fun h => Bool.noConfusion h)
+  have hK0 : RatQ.eqv (BettingTree.stop RatQ.one false false).rootWealth RatQ.one := by decide
+  exact skillcert_five_pillar_crown hN
+    (alpha := scMkQ 1 20) (eps := scMkQ 1 10) (gammaT := scMkQ 1 5)
+    (m0 := scMkQ 1 2) (Lval := RatQ.ofInt 5) (lBar := RatQ.ofInt 3) (logInvM0 := scMkQ 7 10)
+    (prevAdmissions := 0) (b0 := 10) (t0 := 0) (k0 := 0) (r0 := 0) (j := 0)
+    (counts := fun i => if i.val = 0 then 3 else 1) (kAttempt := ⟨0, by decide⟩)
+    (t := BettingTree.stop RatQ.one false false) (fun _ => false)
+    (fun _ => scMkQ 1 2)
+    [0x61] [0x62] [0x63] [0x64] [0x65] [0x66] [0x67]
+    halpha0 heps0 heps1 hm0Pos hLPos hM0Nonneg hpiPos hpiSum htValid hK0
 
 /-- Combined adversarial witness, `RatInterval` containment, `CertComb` margin & `BugCert` certificate (`0` axioms). -/
 theorem skillcert_all_witnesses_and_bugcerts :

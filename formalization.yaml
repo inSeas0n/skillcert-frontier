@@ -6,30 +6,35 @@ project:
   description: >-
     Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 sorry, 0 native_decide, 0 Classical.choice,
     0 Quot.sound, axioms <= {propext}) formal verification and stdlib-only exact rational Python
-    verification suite for Sai Praveen Chettupalli & Narahara C. Dingari (arXiv:2611.40028,
-    2026-11-29), "Certifying That an Agent Skill Helps: Anytime-Valid, Resubmission-Proof and
-    Verifiable Admission for Skill Registries". Consumes verbatim vendored `ConstellationCore
-    v1.8.0` across 8/13 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`,
-    `WireJson`, `BugCert`, `RatInterval`; 55 canon refs, 0 duplicate candidates) to certify a
-    five-pillar formalization: paired-arm betting wealth, finite-horizon discrete Ville inequality,
-    futility monotonicity, and stale-baseline counterexample (Prop. 1); Remark 2 stopped e-BH
-    collapse with exact delta=0 thresholds (80% PrPl c=1/2, 73% PrPl c=3/4, 67% aGRAPA c=1/2,
+    verification suite organizing the four requirements (R1-R4) and Section 5 sample-complexity
+    theory of Sai Praveen Chettupalli & Narahara C. Dingari (arXiv:2611.40028, 2026-11-29),
+    "Certifying That an Agent Skill Helps: Anytime-Valid, Resubmission-Proof and Verifiable
+    Admission for Skill Registries", into five formalization pillars. Consumes verbatim vendored
+    `ConstellationCore v1.8.0` across 8/13 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`,
+    `CryptoPrim`, `WireJson`, `BugCert`, `RatInterval`; 55 canon refs, 0 duplicate candidates) to
+    certify: one-sided paired-arm betting wealth, finite-horizon discrete Ville inequality,
+    leaf-veto futility monotonicity, and stale-baseline counterexample (Prop. 1); Remark 2 stopped
+    e-BH collapse with exact delta=0 thresholds (80% PrPl c=1/2, 73% PrPl c=3/4, 67% aGRAPA c=1/2,
     50% universal); lineage alpha-spending union bound, 20-retry blowup tightness, and online
-    e-LOND simultaneous caps & predictability invariance (Props. 3, 5, Sec. 4.3); constructive
-    RatInterval log/KL brackets, Gibbs' inequality, Theorem 7 price of resubmission-proofness,
-    Corollary 8 harmonic divergence, Proposition 9 uniform & harmonic minimax schedules plus
-    redundancy-capacity, Theorem 10 learned Laplace-smoothed schedule under adversarial counts,
-    and Theorem 11 level-tuned geometric grid & mixture supermartingale preservation; and
-    commit-reveal dual-arm SHA-256 credential verification with Protocol.TransSys anti-abort
-    index consumption (Sec. 4.1, 4.4, Alg. 1), paired with 8/8 constructive BugCert disproofs
-    (W1-W8) and 8/8 lowercase failing negative controls (`lean/neg/neg_01..08.lean`). Proves
-    165 audited project-owned public theorems (32 zero-axiom `[]`, 133 `[propext]`), restates
-    28 anonymous headline examples with 106 `#guard_msgs` axiom pins (`32 []`, `74 [propext]`)
-    in `lean/Challenge.lean`, verifies 144/144 Lean-emitted exact rational + SHA-256 golden
-    vectors (`369` scalar checks, `r = 1.0`, `0.0` drift, `PASS_EXACT_PARITY`), enforces
-    Anti-Goodhart Dual-TCB Tier-1 at 0.6012% (`39 / 6,487` project-owned LOC ex-vendor; 0-LOC
-    delta vs `rc trust-audit boundary`), and passes a strictly read-only Channel-1 Connectome
-    audit (`?mode=ro`, `5` scenarios, `0` writes, `0 B` GPU).
+    e-LOND simultaneous caps & predictability invariance (Props. 3, 5, Sec. 4.3); carrier-free
+    constructive RatInterval log/KL brackets plus satisfiable abstract `OrderedRealCarrier V` /
+    `LogLaw V C` (inhabited by `(R, Real.log)`) Gibbs' inequality, Theorem 7(a)-(b) price of
+    resubmission-proofness (taking Prop. 6 per-attempt bounds as hypotheses), Prop. 9(d)
+    pigeonhole weight & Oresme harmonic divergence (`H_{2^m} >= 1 + m/2`), Proposition 9 uniform &
+    harmonic minimax schedules plus redundancy-capacity, Theorem 10(a)-(b) learned Laplace-smoothed
+    schedule (`KL <= log(N/eps) - H(pi) <= log(N/eps)`), and Theorem 11(a)-(b) level-tuned
+    geometric grid & mixture supermartingale preservation; and commit-reveal dual-arm SHA-256
+    credential verification with Protocol.TransSys anti-abort index consumption (Sec. 4.1, 4.4,
+    Alg. 1 steps 2-4), paired with a carrier-free five-pillar crown + constructive inhabitation
+    witness, 8/8 constructive BugCert disproofs (W1-W8), and 8/8 lowercase failing negative
+    controls (`lean/neg/neg_01..08.lean`). Proves 170 audited project-owned public theorems
+    (33 zero-axiom `[]`, 137 `[propext]`), restates 30 anonymous headline examples with 111
+    `#guard_msgs` axiom pins (`33 []`, `78 [propext]`) in `lean/Challenge.lean`, verifies 144/144
+    Lean-emitted exact rational + SHA-256 golden vectors (`369` scalar checks, `r = 1.0`, `0.0`
+    drift, `PASS_EXACT_PARITY`), enforces Anti-Goodhart Dual-TCB Tier-1 at 0.5684% (`39 / 6,861`
+    project-owned LOC ex-vendor; 0-LOC delta vs `rc trust-audit boundary`), and passes a strictly
+    read-only Channel-1 Connectome audit (`?mode=ro`, `5` scenarios, `0` false admissions, `0`
+    writes, `0 B` GPU).
   authors:
     - "Jordan D. Endres"
   responsible_maintainers:
@@ -55,11 +60,11 @@ sources:
       - "Narahara C. Dingari"
     id: "https://arxiv.org/abs/2611.40028"
     type: "preprint"
-    location: "Sections 3-5, Propositions 1, 3, 5, 6, 9, Remark 2, Theorems 7, 10, 11, Corollary 8, Appendices D-G"
+    location: "Sections 3-5, Propositions 1, 3, 5, 9, Remark 2, Theorems 7 (taking Prop. 6 per-attempt bounds as hypotheses), 10(a)-(b), 11(a)-(b), Appendices D-G"
     relationship: "formalizes"
     license: "arXiv"
     author_endorsement: "none"
-    note: "Primary reference: anytime-valid paired betting, stopped e-BH impossibility, lineage alpha-spending & online e-LOND, information-theoretic price of resubmission-proofness, learned Laplace schedules, level-tuned geometric grid mixtures, and commit-reveal dual-arm credentials formalized in Pure-Init Lean 4.37.0 (165 project-owned public theorems) and verified 1:1 across 144 exact rational & SHA-256 golden vectors."
+    note: "Primary reference: anytime-valid paired betting, stopped e-BH impossibility, lineage alpha-spending & online e-LOND, information-theoretic price of resubmission-proofness (taking Prop. 6 per-attempt bounds as hypotheses), learned Laplace schedules, level-tuned geometric grid mixtures, and commit-reveal dual-arm credentials (Alg. 1 steps 2-4) formalized in Pure-Init Lean 4.37.0 (170 project-owned public theorems) and verified 1:1 across 144 exact rational & SHA-256 golden vectors. Out-of-scope parts (Prop. 6 duality, Cor. 8 sum 1/(k log k) / Elias-Rissanen schedule, Thm. 10(c), Thm. 11(c), Eq. (3) variance plug-ins, JCS/Merkle/Ed25519) are documented in paper/skillcert_frontier.md."
   - title: "ConstellationCore v1.8.0: 13-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, WireJson, BugCert, RatInterval)"
     authors:
       - "Jordan D. Endres"
@@ -108,15 +113,15 @@ automation:
 
 status:
   scope: >-
-    Covers 18 positive Pure-Init Lean 4.37.0 modules under `lean/` (`lake_dir = "lean"`: 17
+    Covers 19 positive Pure-Init Lean 4.37.0 modules under `lean/` (`lake_dir = "lean"`: 18
     project-owned modules + 1 verbatim vendored `ConstellationCoreSingle.lean` v1.8.0; 65/65 Lake
-    jobs, 0 `sorry`, 0 Mathlib), 8 lowercase failing negative controls (`lean/neg/neg_01..08.lean`),
-    144 Lean-emitted exact rational & SHA-256 golden vectors (`369` scalar checks, `r = 1.0`),
-    stdlib Python `python/skill_cert.py` + `comparator/verify_parity.py`,
-    `scripts/channel1_connectome_audit.py`, and 14 pytest verification & governance tests.
-    `lean/VerifyAxioms.lean` audits all 165 project-owned public theorems (32 `[]`, 133 `[propext]`,
-    0 `Classical.choice`, 0 `Quot.sound`). `lean/Challenge.lean` restates 28 anonymous headline
-    examples and axiom-pins 106 domain theorems (32 `[]`, 74 `[propext]`).
+    jobs, 0 `sorry`, 0 Mathlib) plus 8 lowercase failing negative controls
+    (`lean/neg/neg_01..08.lean`, 27 `.lean` files total), 144 Lean-emitted exact rational & SHA-256
+    golden vectors (`369` scalar checks, `r = 1.0`), stdlib Python `python/skill_cert.py` +
+    `comparator/verify_parity.py`, `scripts/channel1_connectome_audit.py`, and 14 pytest
+    verification & governance tests. `lean/VerifyAxioms.lean` audits all 170 project-owned public
+    theorems (33 `[]`, 137 `[propext]`, 0 `Classical.choice`, 0 `Quot.sound`). `lean/Challenge.lean`
+    restates 30 anonymous headline examples and axiom-pins 111 domain theorems (33 `[]`, 78 `[propext]`).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -158,6 +163,9 @@ status:
     - declaration: "SkillCert.Proofs.LineageELond.elond_predictable_level_invariant_to_future"
       file: "lean/SkillCert/Proofs/LineageELond.lean"
       sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.klTangentLo_gibbs_nonneg"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
     - declaration: "SkillCert.Proofs.ResubmissionPrice.gibbs_kl_nonneg"
       file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
       sorry_count: 0
@@ -186,5 +194,8 @@ status:
       file: "lean/SkillCert/BugInjection/AdmissionFailureDisproofs.lean"
       sorry_count: 0
     - declaration: "SkillCert.Proofs.Compositional.skillcert_five_pillar_crown"
+      file: "lean/SkillCert/Proofs/Compositional.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.Compositional.skillcert_five_pillar_crown_inhabited_witness"
       file: "lean/SkillCert/Proofs/Compositional.lean"
       sorry_count: 0

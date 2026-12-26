@@ -52,11 +52,8 @@ def computeSeedDigest (secret beacon : List Nat) : Digest256 :=
 def computeArmRoot (armTranscript : List Nat) : Digest256 :=
   sha256Bytes armTranscript
 
-/-- Compute dual-arm credential body digest `χ = H(arm0 || arm1 || commit)` over serialized bytes. -/
-def computeDualArmTag (arm0Bytes arm1Bytes commitPayload : List Nat) : Digest256 :=
-  sha256Bytes (0x01 :: arm0Bytes ++ (0x02 :: arm1Bytes) ++ commitPayload)
-
-/-- Executable Algorithm 1 credential verifier check (`Sec. 4.4, Appendix G`). -/
+/-- Executable Algorithm 1 credential verifier check (`Sec. 4.4, Appendix G`, modeling steps 2–4
+    log-height order and SHA-256 commitment/seed/arm digest binding via deterministic byte concatenation). -/
 def verifyCredentialCheck
     (bReg bCommit bBeacon bReveal : Nat)
     (skillBytes secret salt theta beacon arm0 arm1 : List Nat)

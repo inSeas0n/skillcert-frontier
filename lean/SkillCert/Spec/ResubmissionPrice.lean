@@ -1,7 +1,8 @@
 /-
   SkillCert.Spec.ResubmissionPrice — Tier-2 Exact Rational Models for Information-Theoretic
-  Price of Resubmission-Proofness (Thm. 7, Cor. 8, Prop. 9, Thm. 10, Thm. 11) via
-  `ConstellationCore.RatInterval` and `ConstellationCore.Protocol` tangent bounds.
+  Price of Resubmission-Proofness (Thm. 7, Prop. 9, Thm. 10, Thm. 11, plus Oresme harmonic
+  divergence) via `ConstellationCore.RatInterval`, `ConstellationCore.Protocol`, and an
+  abstract `OrderedRealCarrier` (mathematically inhabited by `ℝ` with `Real.log`).
 -/
 import Vendor.ConstellationCoreSingle
 import SkillCert.Spec.SecuritySpec
@@ -17,7 +18,7 @@ open ConstellationCore.Protocol
 open ConstellationCore.RatInterval
 open SkillCert.Core
 
-/-! ### Constructive Rational Log Brackets & Tangent-Sound Log Laws -/
+/-! ### Constructive Rational Log Brackets & Satisfiable Abstract Real-Carrier Log Law -/
 
 /-- Exact rational lower tangent `1 - 1/u` for `u > 0` (equals `Protocol.logLowerNonneg (u - 1)` for `u ≥ 1`). -/
 def ratLogLo (u : RatQ) (hu : RatQ.lt RatQ.zero u) : RatQ :=
@@ -68,38 +69,82 @@ def ratLogPadeGeOne (u : RatQ) (hu : RatQ.le RatQ.one u) : QInterval :=
   have hx : RatQ.le RatQ.zero x := (scSub_nonneg_iff RatQ.one u).mpr hu
   ⟨padeLogNonneg x, x, (log_tangent_sandwich x hx).2⟩
 
-/-- Abstract tangent-sound logarithm law over positive rationals (axiomatizing exact `ln`
-    properties purely algebraically with zero `Classical.choice` or `Real`). -/
-structure LogLaw where
-  fn : (u : RatQ) → RatQ.lt RatQ.zero u → RatQ
+/-- Minimal ordered commutative ring carrier receiving an order-preserving embedding of `RatQ`.
+    Mathematically inhabited by `(V := ℝ, ofRatQ := RatQ.toReal)` together with `Real.log` in
+    `LogLaw ℝ`, avoiding the irrationality obstruction of a `ℚ`-valued logarithm while keeping
+    Pure-`Init` Lean 4.37.0 at zero `Classical.choice` and zero `Quot.sound`. -/
+structure OrderedRealCarrier (V : Type) where
+  zero : V
+  one : V
+  add : V → V → V
+  neg : V → V
+  mul : V → V → V
+  le : V → V → Prop
+  ofRatQ : RatQ → V
+  zero_ne_one : zero ≠ one
+  le_refl : ∀ x : V, le x x
+  le_trans : ∀ {x y z : V}, le x y → le y z → le x z
+  le_antisymm : ∀ {x y : V}, le x y → le y x → x = y
+  add_comm : ∀ x y : V, add x y = add y x
+  add_assoc : ∀ x y z : V, add (add x y) z = add x (add y z)
+  add_zero : ∀ x : V, add x zero = x
+  add_neg_cancel : ∀ x : V, add x (neg x) = zero
+  mul_comm : ∀ x y : V, mul x y = mul y x
+  mul_assoc : ∀ x y z : V, mul (mul x y) z = mul x (mul y z)
+  mul_one : ∀ x : V, mul x one = x
+  mul_add : ∀ x y z : V, mul x (add y z) = add (mul x y) (mul x z)
+  add_le_add : ∀ {a b c d : V}, le a b → le c d → le (add a c) (add b d)
+  mul_le_mul_of_nonneg_left : ∀ {a b c : V}, le a b → le zero c → le (mul c a) (mul c b)
+  ofRatQ_congr : ∀ {p q : RatQ}, RatQ.eqv p q → ofRatQ p = ofRatQ q
+  ofRatQ_zero : ofRatQ RatQ.zero = zero
+  ofRatQ_one : ofRatQ RatQ.one = one
+  ofRatQ_add : ∀ p q : RatQ, ofRatQ (RatQ.add p q) = add (ofRatQ p) (ofRatQ q)
+  ofRatQ_neg : ∀ p : RatQ, ofRatQ (RatQ.neg p) = neg (ofRatQ p)
+  ofRatQ_mul : ∀ p q : RatQ, ofRatQ (RatQ.mul p q) = mul (ofRatQ p) (ofRatQ q)
+  ofRatQ_le : ∀ {p q : RatQ}, RatQ.le p q → le (ofRatQ p) (ofRatQ q)
+
+/-- Subtraction in an `OrderedRealCarrier V`. -/
+def OrderedRealCarrier.sub {V : Type} (C : OrderedRealCarrier V) (x y : V) : V :=
+  C.add x (C.neg y)
+
+/-- Finite sum `∑_{i=0}^{n-1} f i` in an `OrderedRealCarrier V`. -/
+def sumFinV {V : Type} (C : OrderedRealCarrier V) : {n : Nat} → (Fin n → V) → V
+  | 0, _ => C.zero
+  | k + 1, f => C.add (sumFinV C (fun i : Fin k => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                      (f ⟨k, Nat.lt_succ_self k⟩)
+
+/-- Satisfiable tangent-sound logarithm law landing in an abstract `OrderedRealCarrier V`
+    (mathematically inhabited by `(V := ℝ, fn := Real.log)`, with zero `ℚ`-irrationality conflict). -/
+structure LogLaw (V : Type) (C : OrderedRealCarrier V) where
+  fn : (u : RatQ) → RatQ.lt RatQ.zero u → V
   congr : ∀ {a b : RatQ} (ha : RatQ.lt RatQ.zero a) (hb : RatQ.lt RatQ.zero b),
-    RatQ.eqv a b → RatQ.eqv (fn a ha) (fn b hb)
-  tangent_lo : ∀ (u : RatQ) (hu : RatQ.lt RatQ.zero u), RatQ.le (ratLogLo u hu) (fn u hu)
-  tangent_hi : ∀ (u : RatQ) (hu : RatQ.lt RatQ.zero u), RatQ.le (fn u hu) (ratLogHi u)
+    RatQ.eqv a b → fn a ha = fn b hb
+  tangent_lo : ∀ (u : RatQ) (hu : RatQ.lt RatQ.zero u), C.le (C.ofRatQ (ratLogLo u hu)) (fn u hu)
+  tangent_hi : ∀ (u : RatQ) (hu : RatQ.lt RatQ.zero u), C.le (fn u hu) (C.ofRatQ (ratLogHi u))
   mul_add : ∀ (a b : RatQ) (ha : RatQ.lt RatQ.zero a) (hb : RatQ.lt RatQ.zero b),
-    RatQ.eqv (fn (RatQ.mul a b) (scMul_pos ha hb)) (RatQ.add (fn a ha) (fn b hb))
+    fn (RatQ.mul a b) (scMul_pos ha hb) = C.add (fn a ha) (fn b hb)
   inv_neg : ∀ (u : RatQ) (hu : RatQ.lt RatQ.zero u),
-    RatQ.eqv (fn (RatQ.divPos RatQ.one u hu) (scDivPos_pos (by decide) hu)) (RatQ.neg (fn u hu))
+    fn (RatQ.divPos RatQ.one u hu) (scDivPos_pos (by decide) hu) = C.neg (fn u hu)
   mono : ∀ {a b : RatQ} (ha : RatQ.lt RatQ.zero a) (hb : RatQ.lt RatQ.zero b),
-    RatQ.le a b → RatQ.le (fn a ha) (fn b hb)
+    RatQ.le a b → C.le (fn a ha) (fn b hb)
 
-/-- Exact finite-distribution Shannon entropy `H(π) = ∑ π_k · log(1/π_k)` under a `LogLaw`. -/
-def entropyLog {n : Nat} (L : LogLaw) (pi : Fin n → RatQ)
-    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) : RatQ :=
-  sumFinRatQ (fun i =>
-    RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (pi i) (hpi i)) (scDivPos_pos (by decide) (hpi i))))
+/-- Exact finite-distribution Shannon entropy `H(π) = ∑ π_k · log(1/π_k)` in `OrderedRealCarrier V`. -/
+def entropyLog {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C) (pi : Fin n → RatQ)
+    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) : V :=
+  sumFinV C (fun i =>
+    C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (pi i) (hpi i)) (scDivPos_pos (by decide) (hpi i))))
 
-/-- Exact finite-distribution cross-entropy `H(π, q) = ∑ π_k · log(1/q_k)` under a `LogLaw`. -/
-def crossEntropyLog {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
-    (hq : ∀ i, RatQ.lt RatQ.zero (q i)) : RatQ :=
-  sumFinRatQ (fun i =>
-    RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
+/-- Exact finite-distribution cross-entropy `H(π, q) = ∑ π_k · log(1/q_k)` in `OrderedRealCarrier V`. -/
+def crossEntropyLog {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C) (pi q : Fin n → RatQ)
+    (hq : ∀ i, RatQ.lt RatQ.zero (q i)) : V :=
+  sumFinV C (fun i =>
+    C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
 
-/-- Exact finite-distribution KL divergence `KL(π || q) = ∑ π_k · log(π_k / q_k)` under a `LogLaw`. -/
-def klLog {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
-    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) : RatQ :=
-  sumFinRatQ (fun i =>
-    RatQ.mul (pi i) (L.fn (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))))
+/-- Exact finite-distribution KL divergence `KL(π || q) = ∑ π_k · log(π_k / q_k)` in `OrderedRealCarrier V`. -/
+def klLog {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C) (pi q : Fin n → RatQ)
+    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) : V :=
+  sumFinV C (fun i =>
+    C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))))
 
 /-- Constructive rational lower bound `∑ π_k · (1 - q_k / π_k) = ∑ (π_k - q_k)` for `KL(π || q)`. -/
 def klTangentLo {n : Nat} (pi q : Fin n → RatQ) : RatQ :=

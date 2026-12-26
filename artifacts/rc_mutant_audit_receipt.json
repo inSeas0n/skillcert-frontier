@@ -7,8 +7,8 @@
   "repo": "skillcert-frontier",
   "checks": {
     "challenge_present": true,
-    "guard_msgs_count": 106,
-    "print_axioms_count": 106,
+    "guard_msgs_count": 111,
+    "print_axioms_count": 111,
     "positive_lean_files": 17,
     "vacuous_hits_count": 0,
     "positive_sorry_count": 0,
@@ -18,7 +18,7 @@
     "neg_control_files": 8,
     "comparator_present": true,
     "comparator_hash_present": true,
-    "comparator_theorems_count": 106,
+    "comparator_theorems_count": 111,
     "formalization_yaml_present": true
   },
   "error_count": 0,

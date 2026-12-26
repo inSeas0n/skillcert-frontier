@@ -1,9 +1,11 @@
 /-
   SkillCert.Proofs.ResubmissionPrice — Pillar 4 Proofs: Constructive Rational Log/KL/Entropy
-  Intervals (`ConstellationCore.RatInterval` + `Protocol`), Gibbs' Inequality, Theorem 7 Price of
-  Resubmission-Proofness, Corollary 8 Divergence/Tail Impossibility, Proposition 9 Minimax Uniform
-  & Harmonic Schedules + Redundancy-Capacity, Theorem 10 Learned Laplace-Smoothed Schedule, and
-  Theorem 11 Level-Tuned Geometric Grid & Mixture Supermartingale Preservation.
+  Intervals (`ConstellationCore.RatInterval` + `Protocol`), Satisfiable Abstract Real-Carrier
+  `OrderedRealCarrier V` / `LogLaw V C` (inhabited by `(ℝ, Real.log)`), Gibbs' Inequality,
+  Theorem 7 Price of Resubmission-Proofness, Oresme Harmonic Divergence (`H_{2^m} ≥ 1 + m/2`),
+  Proposition 9 Minimax Uniform & Harmonic Schedules + Redundancy-Capacity, Theorem 10 Learned
+  Laplace-Smoothed Schedule (`(a)`–`(b)`), and Theorem 11 Level-Tuned Geometric Grid & Mixture
+  Supermartingale Preservation.
 -/
 import Vendor.ConstellationCoreSingle
 import SkillCert.Spec.SecuritySpec
@@ -25,23 +27,206 @@ open SkillCert.Core
 open SkillCert.Spec
 open SkillCert.Proofs.BettingMartingale
 
-/-! ### Constructive Rational Log Bracket & Gibbs' Inequality -/
+/-! ### Private Helpers for `OrderedRealCarrier V` & `sumFinV` -/
 
-/-- Every tangent-sound `LogLaw` lies inside `ratLogQInterval u hu` (`[1 - 1/u, u - 1]`). -/
-theorem logLaw_in_ratLogQInterval (L : LogLaw) (u : RatQ) (hu : RatQ.lt RatQ.zero u) :
-    RatInterval.contains (ratLogQInterval u hu) (L.fn u hu) :=
+private theorem orc_zero_add {V : Type} (C : OrderedRealCarrier V) (x : V) :
+    C.add C.zero x = x := by
+  rw [C.add_comm, C.add_zero]
+
+private theorem orc_one_mul {V : Type} (C : OrderedRealCarrier V) (x : V) :
+    C.mul C.one x = x := by
+  rw [C.mul_comm, C.mul_one]
+
+private theorem orc_add_mul {V : Type} (C : OrderedRealCarrier V) (a b c : V) :
+    C.mul (C.add a b) c = C.add (C.mul a c) (C.mul b c) := by
+  rw [C.mul_comm, C.mul_add, C.mul_comm c a, C.mul_comm c b]
+
+private theorem orc_mul_zero {V : Type} (C : OrderedRealCarrier V) (x : V) :
+    C.mul x C.zero = C.zero := by
+  have h1 : C.mul x C.zero = C.add (C.mul x C.zero) (C.mul x C.zero) := by
+    conv => lhs; rw [← C.add_zero C.zero]
+    exact C.mul_add x C.zero C.zero
+  have h2 : C.add (C.mul x C.zero) (C.neg (C.mul x C.zero)) =
+            C.add (C.add (C.mul x C.zero) (C.mul x C.zero)) (C.neg (C.mul x C.zero)) :=
+    congrArg (fun t => C.add t (C.neg (C.mul x C.zero))) h1
+  rw [C.add_neg_cancel, C.add_assoc, C.add_neg_cancel, C.add_zero] at h2
+  exact h2.symm
+
+private theorem orc_mul_neg {V : Type} (C : OrderedRealCarrier V) (x y : V) :
+    C.mul x (C.neg y) = C.neg (C.mul x y) := by
+  have hsum : C.add (C.mul x y) (C.mul x (C.neg y)) = C.zero := by
+    rw [← C.mul_add, C.add_neg_cancel, orc_mul_zero]
+  have h2 := congrArg (fun t => C.add (C.neg (C.mul x y)) t) hsum
+  rw [C.add_zero, ← C.add_assoc, C.add_comm (C.neg (C.mul x y)), C.add_neg_cancel, orc_zero_add] at h2
+  exact h2
+
+private theorem orc_mul_sub {V : Type} (C : OrderedRealCarrier V) (x y z : V) :
+    C.mul x (C.sub y z) = C.sub (C.mul x y) (C.mul x z) := by
+  unfold OrderedRealCarrier.sub
+  rw [C.mul_add, orc_mul_neg]
+
+private theorem orc_add_sub_cancel {V : Type} (C : OrderedRealCarrier V) (a b : V) :
+    C.sub (C.add a b) b = a := by
+  unfold OrderedRealCarrier.sub
+  rw [C.add_assoc, C.add_neg_cancel, C.add_zero]
+
+private theorem orc_le_sub_of_add_le {V : Type} (C : OrderedRealCarrier V) {a b c : V}
+    (h : C.le (C.add a b) c) : C.le a (C.sub c b) := by
+  have h1 := C.add_le_add h (C.le_refl (C.neg b))
+  have hL : C.add (C.add a b) (C.neg b) = a := orc_add_sub_cancel C a b
+  rw [hL] at h1
+  exact h1
+
+private theorem orc_ofRatQ_nonneg {V : Type} (C : OrderedRealCarrier V) {p : RatQ}
+    (hp : RatQ.le RatQ.zero p) : C.le C.zero (C.ofRatQ p) := by
+  rw [← C.ofRatQ_zero]
+  exact C.ofRatQ_le hp
+
+private theorem sumFinV_congr {V : Type} (C : OrderedRealCarrier V) {n : Nat}
+    {f g : Fin n → V} (h : ∀ i, f i = g i) : sumFinV C f = sumFinV C g := by
+  induction n with
+  | zero => rfl
+  | succ k ih =>
+    show C.add (sumFinV C _) (f _) = C.add (sumFinV C _) (g _)
+    rw [ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩), h ⟨k, Nat.lt_succ_self k⟩]
+
+private theorem sumFinV_le_sum {V : Type} (C : OrderedRealCarrier V) {n : Nat}
+    {f g : Fin n → V} (h : ∀ i, C.le (f i) (g i)) : C.le (sumFinV C f) (sumFinV C g) := by
+  induction n with
+  | zero => exact C.le_refl C.zero
+  | succ k ih =>
+    exact C.add_le_add
+      (ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+      (h ⟨k, Nat.lt_succ_self k⟩)
+
+private theorem sumFinV_nonneg {V : Type} (C : OrderedRealCarrier V) {n : Nat}
+    {f : Fin n → V} (h : ∀ i, C.le C.zero (f i)) : C.le C.zero (sumFinV C f) := by
+  induction n with
+  | zero => exact C.le_refl C.zero
+  | succ k ih =>
+    have h1 := C.add_le_add
+      (ih (fun i => h ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+      (h ⟨k, Nat.lt_succ_self k⟩)
+    rw [C.add_zero] at h1
+    exact h1
+
+private theorem sumFinV_add {V : Type} (C : OrderedRealCarrier V) {n : Nat} (f g : Fin n → V) :
+    sumFinV C (fun i => C.add (f i) (g i)) = C.add (sumFinV C f) (sumFinV C g) := by
+  induction n with
+  | zero => exact (C.add_zero C.zero).symm
+  | succ k ih =>
+    show C.add (sumFinV C (fun i : Fin k => C.add (f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+                                                 (g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)))
+               (C.add (f ⟨k, Nat.lt_succ_self k⟩) (g ⟨k, Nat.lt_succ_self k⟩)) =
+         C.add (C.add (sumFinV C (fun i : Fin k => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                      (f ⟨k, Nat.lt_succ_self k⟩))
+               (C.add (sumFinV C (fun i : Fin k => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                      (g ⟨k, Nat.lt_succ_self k⟩))
+    rw [ih]
+    let a := sumFinV C (fun i : Fin k => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    let b := sumFinV C (fun i : Fin k => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)
+    let c := f ⟨k, Nat.lt_succ_self k⟩
+    let d := g ⟨k, Nat.lt_succ_self k⟩
+    show C.add (C.add a b) (C.add c d) = C.add (C.add a c) (C.add b d)
+    rw [C.add_assoc a b (C.add c d), ← C.add_assoc b c d, C.add_comm b c,
+        C.add_assoc c b d, ← C.add_assoc a c (C.add b d)]
+
+private theorem orc_neg_add {V : Type} (C : OrderedRealCarrier V) (x y : V) :
+    C.add (C.neg x) (C.neg y) = C.neg (C.add x y) := by
+  have hsum : C.add (C.add x y) (C.add (C.neg x) (C.neg y)) = C.zero := by
+    rw [C.add_assoc x y _, ← C.add_assoc y (C.neg x) (C.neg y), C.add_comm y (C.neg x),
+        C.add_assoc (C.neg x) y (C.neg y), C.add_neg_cancel, C.add_zero, C.add_neg_cancel]
+  have h2 := congrArg (fun t => C.add (C.neg (C.add x y)) t) hsum
+  rw [C.add_zero, ← C.add_assoc, C.add_comm (C.neg (C.add x y)), C.add_neg_cancel, orc_zero_add] at h2
+  exact h2
+
+private theorem sumFinV_neg {V : Type} (C : OrderedRealCarrier V) {n : Nat} (g : Fin n → V) :
+    sumFinV C (fun i => C.neg (g i)) = C.neg (sumFinV C g) := by
+  induction n with
+  | zero =>
+    show C.zero = C.neg C.zero
+    have hz := C.add_neg_cancel C.zero
+    rw [orc_zero_add] at hz
+    exact hz.symm
+  | succ r ihr =>
+    show C.add (sumFinV C (fun i : Fin r => C.neg (g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩)))
+               (C.neg (g ⟨r, Nat.lt_succ_self r⟩)) =
+         C.neg (C.add (sumFinV C (fun i : Fin r => g ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩))
+                      (g ⟨r, Nat.lt_succ_self r⟩))
+    rw [ihr, orc_neg_add]
+
+private theorem sumFinV_sub {V : Type} (C : OrderedRealCarrier V) {n : Nat} (f g : Fin n → V) :
+    sumFinV C (fun i => C.sub (f i) (g i)) = C.sub (sumFinV C f) (sumFinV C g) := by
+  unfold OrderedRealCarrier.sub
+  rw [sumFinV_add C f (fun i => C.neg (g i)), sumFinV_neg C g]
+
+private theorem sumFinV_mul_left {V : Type} (C : OrderedRealCarrier V) {n : Nat}
+    (c : V) (f : Fin n → V) :
+    sumFinV C (fun i => C.mul c (f i)) = C.mul c (sumFinV C f) := by
+  induction n with
+  | zero => exact (orc_mul_zero C c).symm
+  | succ k ih =>
+    show C.add (sumFinV C _) (C.mul c _) = C.mul c (C.add (sumFinV C _) _)
+    rw [ih, ← C.mul_add]
+
+private theorem sumFinV_mul_right {V : Type} (C : OrderedRealCarrier V) {n : Nat}
+    (f : Fin n → V) (c : V) :
+    sumFinV C (fun i => C.mul (f i) c) = C.mul (sumFinV C f) c := by
+  induction n with
+  | zero => rw [C.mul_comm]; exact (orc_mul_zero C c).symm
+  | succ k ih =>
+    show C.add (sumFinV C _) (C.mul _ c) = C.mul (C.add (sumFinV C _) _) c
+    rw [ih, ← orc_add_mul]
+
+private theorem sumFinV_swap {V : Type} (C : OrderedRealCarrier V) {m n : Nat}
+    (f : Fin m → Fin n → V) :
+    sumFinV C (fun i => sumFinV C (fun j => f i j)) =
+    sumFinV C (fun j => sumFinV C (fun i => f i j)) := by
+  induction m with
+  | zero =>
+    show C.zero = sumFinV C (fun _ : Fin n => C.zero)
+    clear f
+    induction n with
+    | zero => rfl
+    | succ r ihr =>
+      show C.zero = C.add (sumFinV C (fun _ : Fin r => C.zero)) C.zero
+      rw [← ihr, C.add_zero]
+  | succ k ih =>
+    show C.add (sumFinV C (fun i : Fin k => sumFinV C (fun j : Fin n => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j)))
+               (sumFinV C (fun j : Fin n => f ⟨k, Nat.lt_succ_self k⟩ j)) =
+         sumFinV C (fun j : Fin n => C.add (sumFinV C (fun i : Fin k => f ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩ j))
+                                           (f ⟨k, Nat.lt_succ_self k⟩ j))
+    rw [ih, ← sumFinV_add]
+
+private theorem sumFinV_ofRatQ {V : Type} (C : OrderedRealCarrier V) {n : Nat} (f : Fin n → RatQ) :
+    sumFinV C (fun i => C.ofRatQ (f i)) = C.ofRatQ (sumFinRatQ f) := by
+  induction n with
+  | zero => exact C.ofRatQ_zero.symm
+  | succ k ih =>
+    show C.add (sumFinV C _) (C.ofRatQ _) = C.ofRatQ (RatQ.add (sumFinRatQ _) _)
+    rw [ih, C.ofRatQ_add]
+
+/-! ### Constructive Rational Log Brackets & Carrier-Free `RatQ` Gibbs Theorems -/
+
+/-- Every tangent-sound `LogLaw V C` lies inside `C.ofRatQ` of `ratLogQInterval u hu` (`[1 - 1/u, u - 1]`). -/
+theorem logLaw_in_ratLogQInterval {V : Type} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (u : RatQ) (hu : RatQ.lt RatQ.zero u) :
+    C.le (C.ofRatQ (ratLogQInterval u hu).lo) (L.fn u hu) ∧
+    C.le (L.fn u hu) (C.ofRatQ (ratLogQInterval u hu).hi) :=
   ⟨L.tangent_lo u hu, L.tangent_hi u hu⟩
 
-/-- Every tangent-sound `LogLaw` satisfies `log(1) ≈ 0`. -/
-theorem logLaw_one_eqv_zero (L : LogLaw) :
-    RatQ.eqv (L.fn RatQ.one (by decide)) RatQ.zero := by
+/-- Every tangent-sound `LogLaw V C` satisfies `log(1) = 0`. -/
+theorem logLaw_one_eqv_zero {V : Type} (C : OrderedRealCarrier V) (L : LogLaw V C) :
+    L.fn RatQ.one (by decide) = C.zero := by
   have hlo := L.tangent_lo RatQ.one (by decide)
   have hhi := L.tangent_hi RatQ.one (by decide)
-  have hzLo : RatQ.eqv (ratLogLo RatQ.one (by decide)) RatQ.zero := by decide
-  have hzHi : RatQ.eqv (ratLogHi RatQ.one) RatQ.zero := by decide
-  exact RatQ.le_antisymm_eqv
-    (scLe_of_eqv_right hhi hzHi)
-    (scLe_of_eqv_left (RatQ.eqv_symm hzLo) hlo)
+  have hzLo : C.ofRatQ (ratLogLo RatQ.one (by decide)) = C.zero := by
+    rw [C.ofRatQ_congr (by decide : RatQ.eqv (ratLogLo RatQ.one (by decide)) RatQ.zero), C.ofRatQ_zero]
+  have hzHi : C.ofRatQ (ratLogHi RatQ.one) = C.zero := by
+    rw [C.ofRatQ_congr (by decide : RatQ.eqv (ratLogHi RatQ.one) RatQ.zero), C.ofRatQ_zero]
+  rw [hzLo] at hlo
+  rw [hzHi] at hhi
+  exact C.le_antisymm hhi hlo
 
 /-- Connection to `ConstellationCore.Protocol.logLowerNonneg`: for `u ≥ 1`, `ratLogLo u` matches `x / (1 + x)`. -/
 theorem ratLogLo_eqv_protocol_logLower {u : RatQ} (hu1 : RatQ.le RatQ.one u) (hu : RatQ.lt RatQ.zero u) :
@@ -86,6 +271,18 @@ theorem klTangentLo_eqv_sub {n : Nat} (pi q : Fin n → RatQ) :
     RatQ.eqv (klTangentLo pi q) (RatQ.sub (sumFinRatQ pi) (sumFinRatQ q)) :=
   scSumFinRatQ_sub pi q
 
+/-- Carrier-free constructive Gibbs lower-tangent nonnegativity (`GibbsKLNonnegSpec`, zero `LogLaw`):
+    For any probability `π` (`∑ π_k = 1`) and positive sub-probability `q` (`∑ q_k ≤ 1`),
+    `klTangentLo π q ≈ 1 - ∑ q_k ≥ 0`. -/
+theorem klTangentLo_gibbs_nonneg {n : Nat} (pi q : Fin n → RatQ) :
+    GibbsKLNonnegSpec pi q (klTangentLo pi q) := by
+  intro ⟨_, hpiSum, _, hqSum⟩
+  have h1 : RatQ.le RatQ.zero (RatQ.sub RatQ.one (sumFinRatQ q)) :=
+    (scSub_nonneg_iff (sumFinRatQ q) RatQ.one).mpr hqSum
+  have h2 : RatQ.eqv (klTangentLo pi q) (RatQ.sub RatQ.one (sumFinRatQ q)) :=
+    RatQ.eqv_trans (klTangentLo_eqv_sub pi q) (scEqv_sub_congr hpiSum (RatQ.eqv_refl _))
+  exact scLe_of_eqv_right h1 (RatQ.eqv_symm h2)
+
 /-- Exact rational bridge to `ConstellationCore.Protocol.chiSqFin`:
     for probability distributions `∑ π = ∑ q = 1`, `klTangentHi π q ≈ chiSqFin π q ≥ 0`. -/
 theorem klTangentHi_eqv_chiSq {n : Nat} (pi q : Fin n → RatQ)
@@ -93,7 +290,6 @@ theorem klTangentHi_eqv_chiSq {n : Nat} (pi q : Fin n → RatQ)
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one)
     (hqSum : RatQ.eqv (sumFinRatQ q) RatQ.one) :
     RatQ.eqv (klTangentHi pi q hq) (chiSqFin pi q hq) := by
-  -- Termwise: (p - q)^2 / q ≈ p * (p/q - 1) + (q - p)
   have hterm : ∀ i : Fin n,
       RatQ.eqv (chiSqTerm (pi i) (q i) (hq i))
                (RatQ.add (RatQ.mul (pi i) (RatQ.sub (RatQ.divPos (pi i) (q i) (hq i)) RatQ.one))
@@ -118,7 +314,6 @@ theorem klTangentHi_eqv_chiSq {n : Nat} (pi q : Fin n → RatQ)
       have hS : RatQ.eqv (RatQ.add (RatQ.sub (RatQ.mul p p) (RatQ.mul p qi))
                                    (RatQ.sub (RatQ.mul qi qi) (RatQ.mul p qi)))
                          (RatQ.sq (RatQ.sub p qi)) := by
-        -- (p - q)(p - q) ≈ p*p - p*q - (q*p - q*q) ≈ (p*p - p*q) + (q*q - p*q)
         have h1 : RatQ.eqv (RatQ.sq (RatQ.sub p qi))
                            (RatQ.sub (RatQ.mul p (RatQ.sub p qi)) (RatQ.mul qi (RatQ.sub p qi))) :=
           scSub_mul p qi (RatQ.sub p qi)
@@ -152,60 +347,7 @@ theorem klTangentHi_eqv_chiSq {n : Nat} (pi q : Fin n → RatQ)
   exact RatQ.eqv_symm (RatQ.eqv_trans hsumChi
     (RatQ.eqv_trans (scEqv_add_congr (RatQ.eqv_refl _) hzero) (scAdd_zero _)))
 
-/-- Constructive `RatInterval` sandwich for `KL(π || q)`:
-    `klTangentLo π q ≤ klLog L π q ≤ klTangentHi π q` for EVERY tangent-sound `LogLaw L`! -/
-theorem klLog_in_tangent_bracket {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
-    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
-    RatQ.le (klTangentLo pi q) (klLog L pi q hpi hq) ∧
-    RatQ.le (klLog L pi q hpi hq) (klTangentHi pi q hq) := by
-  refine ⟨?_, ?_⟩
-  · apply scSumFinRatQ_le_sum
-    intro i
-    have hlo := L.tangent_lo (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))
-    have hmul := RatQ.mul_le_mul_of_nonneg_left hlo (RatQ.le_of_lt (hpi i))
-    -- Show pi_i * (1 - 1/(pi_i/q_i)) ≈ pi_i - q_i
-    have hinv : RatQ.eqv (RatQ.divPos RatQ.one (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i)))
-                         (RatQ.divPos (q i) (pi i) (hpi i)) := by
-      have hprod : RatQ.eqv (RatQ.mul (RatQ.divPos (q i) (pi i) (hpi i)) (RatQ.divPos (pi i) (q i) (hq i))) RatQ.one :=
-        RatQ.eqv_trans (scDivPos_mul_divPos (hpi i) (hq i))
-          (by
-            have hden := scMul_pos (hpi i) (hq i)
-            apply RatQ.le_antisymm_eqv
-            · rw [RatQ.divPos_le_iff _ _ RatQ.one hden]
-              exact RatQ.le_of_eqv (RatQ.eqv_trans (RatQ.mul_comm_eqv (q i) (pi i)) (RatQ.eqv_symm (scOne_mul _)))
-            · rw [RatQ.le_divPos_iff _ _ RatQ.one hden]
-              exact RatQ.le_of_eqv (RatQ.eqv_trans (scOne_mul _) (RatQ.mul_comm_eqv (pi i) (q i))))
-      apply RatQ.le_antisymm_eqv
-      · rw [RatQ.divPos_le_iff RatQ.one _ _ (scDivPos_pos (hpi i) (hq i))]
-        exact RatQ.le_of_eqv (RatQ.eqv_symm hprod)
-      · rw [RatQ.le_divPos_iff RatQ.one _ _ (scDivPos_pos (hpi i) (hq i))]
-        exact RatQ.le_of_eqv hprod
-    have hEq : RatQ.eqv (RatQ.mul (pi i) (ratLogLo (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))))
-                        (RatQ.sub (pi i) (q i)) :=
-      RatQ.eqv_trans (scEqv_mul_congr (RatQ.eqv_refl (pi i)) (scEqv_sub_congr (RatQ.eqv_refl RatQ.one) hinv))
-        (RatQ.eqv_trans (scMul_sub (pi i) RatQ.one (RatQ.divPos (q i) (pi i) (hpi i)))
-          (scEqv_sub_congr (scMul_one (pi i)) (scMul_divPos_cancel (q i) (pi i) (hpi i))))
-    exact scLe_of_eqv_left (RatQ.eqv_symm hEq) hmul
-  · apply scSumFinRatQ_le_sum
-    intro i
-    have hhi := L.tangent_hi (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))
-    exact RatQ.mul_le_mul_of_nonneg_left hhi (RatQ.le_of_lt (hpi i))
-
-/-- Constructive Gibbs' Inequality (`GibbsKLNonnegSpec`, Thm. 7):
-    For any probability `π` (`∑ π_k = 1`) and positive sub-probability `q` (`∑ q_k ≤ 1`),
-    `KL(π || q) ≥ 1 - ∑ q_k ≥ 0`! -/
-theorem gibbs_kl_nonneg {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
-    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
-    GibbsKLNonnegSpec pi q (klLog L pi q hpi hq) := by
-  intro ⟨_, hpiSum, _, hqSum⟩
-  have h1 : RatQ.le RatQ.zero (RatQ.sub RatQ.one (sumFinRatQ q)) :=
-    (scSub_nonneg_iff (sumFinRatQ q) RatQ.one).mpr hqSum
-  have h2 : RatQ.eqv (klTangentLo pi q) (RatQ.sub RatQ.one (sumFinRatQ q)) :=
-    RatQ.eqv_trans (klTangentLo_eqv_sub pi q) (scEqv_sub_congr hpiSum (RatQ.eqv_refl _))
-  exact RatQ.le_trans (scLe_of_eqv_right h1 (RatQ.eqv_symm h2))
-    (klLog_in_tangent_bracket L pi q hpi hq).1
-
-/-- Constructive `QInterval` enclosing `KL(π || q)` for any `LogLaw`. -/
+/-- Constructive `QInterval` enclosing `KL(π || q)` (`[klTangentLo, klTangentHi]`, zero `LogLaw`). -/
 def klTangentQInterval {n : Nat} (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) : QInterval :=
   ⟨klTangentLo pi q, klTangentHi pi q hq, by
@@ -236,24 +378,118 @@ def klTangentQInterval {n : Nat} (pi q : Fin n → RatQ)
           (scEqv_sub_congr (scMul_one (pi i)) (scMul_divPos_cancel (q i) (pi i) (hpi i))))
     exact scLe_of_eqv_left (RatQ.eqv_symm hEq) hmul⟩
 
-theorem klLog_mem_klTangentQInterval {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
+/-- Zero-axiom (`[]`) `RatQ`-only constructive witness that `klTangentLo ≥ 0` on `π = (1/2, 1/2)`,
+    `q = (3/4, 1/4)` (`klTangentLo = 0`) and `qSub = (1/2, 1/4)` (`klTangentLo = 1/4 > 0`). -/
+theorem kl_tangent_lo_zero_axiom_witness :
+    let pi   : Fin 2 → RatQ := fun _ => scMkQ 1 2
+    let qEq  : Fin 2 → RatQ := fun i => if i.val = 0 then scMkQ 3 4 else scMkQ 1 4
+    let qSub : Fin 2 → RatQ := fun i => if i.val = 0 then scMkQ 1 2 else scMkQ 1 4
+    RatQ.bleRat RatQ.zero (klTangentLo pi qEq) = true ∧
+    RatQ.beqRat (klTangentLo pi qEq) RatQ.zero = true ∧
+    RatQ.bleRat RatQ.zero (klTangentLo pi qSub) = true ∧
+    RatQ.beqRat (klTangentLo pi qSub) (scMkQ 1 4) = true :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Carrier-free constructive `RatQ` witness for `klTangentLo ≥ 0` and `klTangentHi ≈ chiSqFin`
+    on `π = (1/2, 1/2)`, `q = (3/4, 1/4)` (`klTangentLo = 0`, `klTangentHi = chiSqFin = 1/3`). -/
+theorem kl_tangent_ratq_constructive_witness :
+    let pi : Fin 2 → RatQ := fun i => if i.val = 0 then scMkQ 1 2 else scMkQ 1 2
+    let q  : Fin 2 → RatQ := fun i => if i.val = 0 then scMkQ 3 4 else scMkQ 1 4
+    have hq  : ∀ i : Fin 2, RatQ.lt RatQ.zero (q i) := fun i =>
+      match i with
+      | ⟨0, _⟩ => (by decide : RatQ.lt RatQ.zero (scMkQ 3 4))
+      | ⟨_ + 1, _⟩ => (by decide : RatQ.lt RatQ.zero (scMkQ 1 4))
+    RatQ.eqv (klTangentLo pi q) RatQ.zero ∧
+    RatQ.eqv (klTangentHi pi q hq) (scMkQ 1 3) ∧
+    RatQ.eqv (chiSqFin pi q hq) (scMkQ 1 3) ∧
+    RatQ.le RatQ.zero (klTangentLo pi q) ∧
+    RatQ.le (klTangentLo pi q) (klTangentHi pi q hq) := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide⟩
+
+/-- Constructive tangent sandwich for `KL(π || q)` in any `OrderedRealCarrier V` + `LogLaw V C`:
+    `C.ofRatQ (klTangentLo π q) ≤ klLog C L π q ≤ C.ofRatQ (klTangentHi π q)`. -/
+theorem klLog_in_tangent_bracket {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
-    RatInterval.contains (klTangentQInterval pi q hpi hq) (klLog L pi q hpi hq) :=
-  klLog_in_tangent_bracket L pi q hpi hq
+    C.le (C.ofRatQ (klTangentLo pi q)) (klLog C L pi q hpi hq) ∧
+    C.le (klLog C L pi q hpi hq) (C.ofRatQ (klTangentHi pi q hq)) := by
+  refine ⟨?_, ?_⟩
+  · unfold klTangentLo klLog
+    rw [← sumFinV_ofRatQ C (fun i => RatQ.sub (pi i) (q i))]
+    apply sumFinV_le_sum C
+    intro i
+    have hlo := L.tangent_lo (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))
+    have hmul := C.mul_le_mul_of_nonneg_left hlo (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi i)))
+    have hinv : RatQ.eqv (RatQ.divPos RatQ.one (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i)))
+                         (RatQ.divPos (q i) (pi i) (hpi i)) := by
+      have hprod : RatQ.eqv (RatQ.mul (RatQ.divPos (q i) (pi i) (hpi i)) (RatQ.divPos (pi i) (q i) (hq i))) RatQ.one :=
+        RatQ.eqv_trans (scDivPos_mul_divPos (hpi i) (hq i))
+          (by
+            have hden := scMul_pos (hpi i) (hq i)
+            apply RatQ.le_antisymm_eqv
+            · rw [RatQ.divPos_le_iff _ _ RatQ.one hden]
+              exact RatQ.le_of_eqv (RatQ.eqv_trans (RatQ.mul_comm_eqv (q i) (pi i)) (RatQ.eqv_symm (scOne_mul _)))
+            · rw [RatQ.le_divPos_iff _ _ RatQ.one hden]
+              exact RatQ.le_of_eqv (RatQ.eqv_trans (scOne_mul _) (RatQ.mul_comm_eqv (pi i) (q i))))
+      apply RatQ.le_antisymm_eqv
+      · rw [RatQ.divPos_le_iff RatQ.one _ _ (scDivPos_pos (hpi i) (hq i))]
+        exact RatQ.le_of_eqv (RatQ.eqv_symm hprod)
+      · rw [RatQ.le_divPos_iff RatQ.one _ _ (scDivPos_pos (hpi i) (hq i))]
+        exact RatQ.le_of_eqv hprod
+    have hEq : RatQ.eqv (RatQ.mul (pi i) (ratLogLo (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))))
+                        (RatQ.sub (pi i) (q i)) :=
+      RatQ.eqv_trans (scEqv_mul_congr (RatQ.eqv_refl (pi i)) (scEqv_sub_congr (RatQ.eqv_refl RatQ.one) hinv))
+        (RatQ.eqv_trans (scMul_sub (pi i) RatQ.one (RatQ.divPos (q i) (pi i) (hpi i)))
+          (scEqv_sub_congr (scMul_one (pi i)) (scMul_divPos_cancel (q i) (pi i) (hpi i))))
+    have hEqV : C.mul (C.ofRatQ (pi i)) (C.ofRatQ (ratLogLo (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i)))) =
+                C.ofRatQ (RatQ.sub (pi i) (q i)) := by
+      rw [← C.ofRatQ_mul]
+      exact C.ofRatQ_congr hEq
+    rw [hEqV] at hmul
+    exact hmul
+  · unfold klTangentHi klLog
+    rw [← sumFinV_ofRatQ C (fun i => RatQ.mul (pi i) (RatQ.sub (RatQ.divPos (pi i) (q i) (hq i)) RatQ.one))]
+    apply sumFinV_le_sum C
+    intro i
+    have hhi := L.tangent_hi (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))
+    have hmul := C.mul_le_mul_of_nonneg_left hhi (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi i)))
+    rw [← C.ofRatQ_mul] at hmul
+    exact hmul
+
+/-- Constructive Gibbs' Inequality in any `OrderedRealCarrier V` + `LogLaw V C` (Thm. 7):
+    For any probability `π` (`∑ π_k = 1`) and positive sub-probability `q` (`∑ q_k ≤ 1`),
+    `KL(π || q) ≥ 1 - ∑ q_k ≥ 0`. -/
+theorem gibbs_kl_nonneg {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
+    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
+    (∀ i : Fin n, RatQ.le RatQ.zero (pi i)) ∧
+    RatQ.eqv (sumFinRatQ pi) RatQ.one ∧
+    (∀ i : Fin n, RatQ.lt RatQ.zero (q i)) ∧
+    RatQ.le (sumFinRatQ q) RatQ.one →
+    C.le C.zero (klLog C L pi q hpi hq) := by
+  intro hspec
+  have hlo0 : RatQ.le RatQ.zero (klTangentLo pi q) := klTangentLo_gibbs_nonneg pi q hspec
+  exact C.le_trans (orc_ofRatQ_nonneg C hlo0) (klLog_in_tangent_bracket C L pi q hpi hq).1
+
+theorem klLog_mem_klTangentQInterval {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
+    (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
+    C.le (C.ofRatQ (klTangentQInterval pi q hpi hq).lo) (klLog C L pi q hpi hq) ∧
+    C.le (klLog C L pi q hpi hq) (C.ofRatQ (klTangentQInterval pi q hpi hq).hi) :=
+  klLog_in_tangent_bracket C L pi q hpi hq
 
 /-! ### Entropy, Cross-Entropy Decomposition & Theorem 7 Price of Resubmission-Proofness -/
 
-/-- Exact decomposition `H(π, q) = H(π) + KL(π || q)` under any `LogLaw`. -/
-theorem crossEntropy_eqv_entropy_add_kl {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
+/-- Exact decomposition `H(π, q) = H(π) + KL(π || q)` in any `OrderedRealCarrier V` + `LogLaw V C`. -/
+theorem crossEntropy_eqv_entropy_add_kl {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
-    RatQ.eqv (crossEntropyLog L pi q hq)
-             (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq)) := by
+    crossEntropyLog C L pi q hq = C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq) := by
   have hterm : ∀ i : Fin n,
-      RatQ.eqv
-        (RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
-        (RatQ.add
-          (RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (pi i) (hpi i)) (scDivPos_pos (by decide) (hpi i))))
-          (RatQ.mul (pi i) (L.fn (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i))))) := by
+      C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))) =
+      C.add
+        (C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (pi i) (hpi i)) (scDivPos_pos (by decide) (hpi i))))
+        (C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos (pi i) (q i) (hq i)) (scDivPos_pos (hpi i) (hq i)))) := by
     intro i
     have hprod : RatQ.eqv
         (RatQ.mul (RatQ.divPos RatQ.one (pi i) (hpi i)) (RatQ.divPos (pi i) (q i) (hq i)))
@@ -286,203 +522,188 @@ theorem crossEntropy_eqv_entropy_add_kl {n : Nat} (L : LogLaw) (pi q : Fin n →
     have hinvQ := scDivPos_pos h1Pos (hq i)
     have hinvPi := scDivPos_pos h1Pos (hpi i)
     have hdivPQ := scDivPos_pos (hpi i) (hq i)
-    have hlog := RatQ.eqv_trans
+    have hlog := Eq.trans
       (L.congr hinvQ (scMul_pos hinvPi hdivPQ) (RatQ.eqv_symm hprod))
       (L.mul_add (RatQ.divPos RatQ.one (pi i) (hpi i)) (RatQ.divPos (pi i) (q i) (hq i)) hinvPi hdivPQ)
-    exact RatQ.eqv_trans (scEqv_mul_congr (RatQ.eqv_refl (pi i)) hlog) (scMul_add (pi i) _ _)
-  exact RatQ.eqv_trans (scSumFinRatQ_congr hterm) (scSumFinRatQ_add _ _)
+    rw [hlog, C.mul_add]
+  exact Eq.trans (sumFinV_congr C hterm) (sumFinV_add C _ _)
 
 /-- Shannon entropy is nonnegative for any probability distribution (`π_k ≤ 1 → log(1/π_k) ≥ 0`). -/
-theorem entropyLog_nonneg {n : Nat} (L : LogLaw) (pi : Fin n → RatQ)
+theorem entropyLog_nonneg {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i))
     (hpiLe1 : ∀ i, RatQ.le (pi i) RatQ.one) :
-    RatQ.le RatQ.zero (entropyLog L pi hpi) := by
-  apply sumFinRatQ_nonneg
+    C.le C.zero (entropyLog C L pi hpi) := by
+  apply sumFinV_nonneg C
   intro i
   have h1le : RatQ.le RatQ.one (RatQ.divPos RatQ.one (pi i) (hpi i)) := by
     rw [RatQ.le_divPos_iff RatQ.one (pi i) RatQ.one (hpi i)]
     exact scLe_of_eqv_left (scOne_mul (pi i)) (hpiLe1 i)
-  have hlog : RatQ.le RatQ.zero (L.fn (RatQ.divPos RatQ.one (pi i) (hpi i)) (scDivPos_pos (by decide) (hpi i))) :=
-    scLe_of_eqv_left (RatQ.eqv_symm (logLaw_one_eqv_zero L)) (L.mono (by decide) _ h1le)
-  exact RatQ.mul_nonneg (RatQ.le_of_lt (hpi i)) hlog
+  have hlog : C.le C.zero (L.fn (RatQ.divPos RatQ.one (pi i) (hpi i)) (scDivPos_pos (by decide) (hpi i))) := by
+    rw [← logLaw_one_eqv_zero C L]
+    exact L.mono (by decide) _ h1le
+  have hmul := C.mul_le_mul_of_nonneg_left hlog (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi i)))
+  rw [orc_mul_zero] at hmul
+  exact hmul
 
-/-- Theorem 7(a) Lower Bound (Price of Resubmission-Proofness):
-    Averaging per-attempt lower bounds `K_inf · E[τ_k] ≥ (1-β) log(1/(α_bar q_k)) - h(β)`
-    over `π` yields `K_inf · C ≥ (1-β)(log(1/α_bar) + H(π) + KL(π || q)) - h(β)`. -/
-theorem thm7a_lower_bound {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
+/-- Theorem 7(a) Lower Bound (Price of Resubmission-Proofness, taking Prop. 6 per-attempt bounds as hypotheses):
+    Averaging `K_inf · E[τ_k] ≥ (1-β) log(1/(α_bar q_k)) - h(β)` over `π` yields
+    `K_inf · C ≥ (1-β)(log(1/α_bar) + H(π) + KL(π || q)) - h(β)` in any `OrderedRealCarrier V` + `LogLaw V C`. -/
+theorem thm7a_lower_bound {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i))
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one)
-    {alphaBar beta hBeta kInf : RatQ} {tauK : Fin n → RatQ}
+    {alphaBar : RatQ} {beta hBeta kInf : V} {tauK : Fin n → V}
     (hAlphaBar : RatQ.lt RatQ.zero alphaBar)
-    (hStep : ∀ i, RatQ.le
-      (RatQ.sub (RatQ.mul (RatQ.sub RatQ.one beta)
-        (RatQ.add (L.fn (RatQ.divPos RatQ.one alphaBar hAlphaBar) (scDivPos_pos (by decide) hAlphaBar))
-                  (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta)
-      (RatQ.mul kInf (tauK i))) :
+    (hStep : ∀ i, C.le
+      (C.sub (C.mul (C.sub C.one beta)
+        (C.add (L.fn (RatQ.divPos RatQ.one alphaBar hAlphaBar) (scDivPos_pos (by decide) hAlphaBar))
+               (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta)
+      (C.mul kInf (tauK i))) :
     let logInvAB := L.fn (RatQ.divPos RatQ.one alphaBar hAlphaBar) (scDivPos_pos (by decide) hAlphaBar)
-    let C := sumFinRatQ (fun i => RatQ.mul (pi i) (tauK i))
-    RatQ.le
-      (RatQ.sub (RatQ.mul (RatQ.sub RatQ.one beta)
-        (RatQ.add logInvAB (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq)))) hBeta)
-      (RatQ.mul kInf C) := by
-  intro logInvAB C
-  have hsum := scSumFinRatQ_le_sum (fun i =>
-    RatQ.mul_le_mul_of_nonneg_left (hStep i) (RatQ.le_of_lt (hpi i)))
-  -- Simplify RHS: ∑ pi_i * (kInf * tauK_i) ≈ kInf * C
-  have hR : RatQ.eqv (sumFinRatQ (fun i => RatQ.mul (pi i) (RatQ.mul kInf (tauK i)))) (RatQ.mul kInf C) := by
-    have hsw : ∀ i, RatQ.eqv (RatQ.mul (pi i) (RatQ.mul kInf (tauK i))) (RatQ.mul kInf (RatQ.mul (pi i) (tauK i))) := fun i =>
-      RatQ.eqv_trans (RatQ.eqv_symm (scMul_assoc (pi i) kInf (tauK i)))
-        (RatQ.eqv_trans (scEqv_mul_congr (RatQ.mul_comm_eqv (pi i) kInf) (RatQ.eqv_refl (tauK i)))
-          (scMul_assoc kInf (pi i) (tauK i)))
-    exact RatQ.eqv_trans (scSumFinRatQ_congr hsw) (scSumFinRatQ_mul_left kInf _)
-  -- Simplify LHS: ∑ pi_i * ((1-β)*(logInvAB + log(1/q_i)) - hBeta) ≈ (1-β)*(logInvAB + H(π) + KL(π||q)) - hBeta
-  let omb := RatQ.sub RatQ.one beta
-  have hL : RatQ.eqv
-      (sumFinRatQ (fun i => RatQ.mul (pi i)
-        (RatQ.sub (RatQ.mul omb (RatQ.add logInvAB (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta)))
-      (RatQ.sub (RatQ.mul omb (RatQ.add logInvAB (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq)))) hBeta) := by
+    let Ccost := sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (tauK i))
+    C.le
+      (C.sub (C.mul (C.sub C.one beta)
+        (C.add logInvAB (C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq)))) hBeta)
+      (C.mul kInf Ccost) := by
+  intro logInvAB Ccost
+  have hsum := sumFinV_le_sum C (fun i =>
+    C.mul_le_mul_of_nonneg_left (hStep i) (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi i))))
+  have hpiSumV : sumFinV C (fun i => C.ofRatQ (pi i)) = C.one := by
+    rw [sumFinV_ofRatQ C pi, C.ofRatQ_congr hpiSum, C.ofRatQ_one]
+  have hR : sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (C.mul kInf (tauK i))) = C.mul kInf Ccost := by
+    have hsw : ∀ i, C.mul (C.ofRatQ (pi i)) (C.mul kInf (tauK i)) = C.mul kInf (C.mul (C.ofRatQ (pi i)) (tauK i)) := by
+      intro i; rw [← C.mul_assoc, C.mul_comm (C.ofRatQ (pi i)) kInf, C.mul_assoc]
+    rw [sumFinV_congr C hsw, sumFinV_mul_left C kInf]
+  let omb := C.sub C.one beta
+  have hL :
+      sumFinV C (fun i => C.mul (C.ofRatQ (pi i))
+        (C.sub (C.mul omb (C.add logInvAB (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta)) =
+      C.sub (C.mul omb (C.add logInvAB (C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq)))) hBeta := by
     have hsplit : ∀ i,
-        RatQ.eqv
-          (RatQ.mul (pi i) (RatQ.sub (RatQ.mul omb (RatQ.add logInvAB (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta))
-          (RatQ.sub (RatQ.mul omb (RatQ.add (RatQ.mul (pi i) logInvAB)
-            (RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))))
-            (RatQ.mul (pi i) hBeta)) := by
+        C.mul (C.ofRatQ (pi i)) (C.sub (C.mul omb (C.add logInvAB (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta) =
+        C.sub (C.mul omb (C.add (C.mul (C.ofRatQ (pi i)) logInvAB)
+          (C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))))
+          (C.mul (C.ofRatQ (pi i)) hBeta) := by
       intro i
-      have s1 := scMul_sub (pi i) (RatQ.mul omb (RatQ.add logInvAB
-        (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) hBeta
-      have s2 : RatQ.eqv
-          (RatQ.mul (pi i) (RatQ.mul omb (RatQ.add logInvAB
-            (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))))
-          (RatQ.mul omb (RatQ.add (RatQ.mul (pi i) logInvAB)
-            (RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))))) :=
-        RatQ.eqv_trans (RatQ.eqv_symm (scMul_assoc (pi i) omb _))
-          (RatQ.eqv_trans (scEqv_mul_congr (RatQ.mul_comm_eqv (pi i) omb) (RatQ.eqv_refl _))
-            (RatQ.eqv_trans (scMul_assoc omb (pi i) _)
-              (scEqv_mul_congr (RatQ.eqv_refl omb) (scMul_add (pi i) logInvAB _))))
-      exact RatQ.eqv_trans s1 (scEqv_sub_congr s2 (RatQ.eqv_refl _))
-    have hs1 := RatQ.eqv_trans (scSumFinRatQ_congr hsplit) (scSumFinRatQ_sub _ _)
-    have hsA : RatQ.eqv
-        (sumFinRatQ (fun i => RatQ.mul omb (RatQ.add (RatQ.mul (pi i) logInvAB)
-          (RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))))))
-        (RatQ.mul omb (RatQ.add logInvAB (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq)))) :=
-      RatQ.eqv_trans (scSumFinRatQ_mul_left omb _)
-        (scEqv_mul_congr (RatQ.eqv_refl omb)
-          (RatQ.eqv_trans (scSumFinRatQ_add _ _)
-            (scEqv_add_congr
-              (RatQ.eqv_trans (scSumFinRatQ_mul_right pi logInvAB)
-                (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl logInvAB)) (scOne_mul logInvAB)))
-              (crossEntropy_eqv_entropy_add_kl L pi q hpi hq))))
-    have hsB : RatQ.eqv (sumFinRatQ (fun i => RatQ.mul (pi i) hBeta)) hBeta :=
-      RatQ.eqv_trans (scSumFinRatQ_mul_right pi hBeta)
-        (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl hBeta)) (scOne_mul hBeta))
-    exact RatQ.eqv_trans hs1 (scEqv_sub_congr hsA hsB)
-  exact scLe_of_eqv_right (scLe_of_eqv_left (RatQ.eqv_symm hL) hsum) hR
+      rw [orc_mul_sub, ← C.mul_assoc, C.mul_comm (C.ofRatQ (pi i)) omb, C.mul_assoc, C.mul_add]
+    rw [sumFinV_congr C hsplit, sumFinV_sub C, sumFinV_mul_left C omb, sumFinV_add C,
+        sumFinV_mul_right C _ logInvAB, sumFinV_mul_right C _ hBeta, hpiSumV,
+        orc_one_mul C logInvAB, orc_one_mul C hBeta]
+    have hce : sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) =
+               C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq) :=
+      crossEntropy_eqv_entropy_add_kl C L pi q hpi hq
+    rw [hce]
+  rw [hL, hR] at hsum
+  exact hsum
 
-/-- Theorem 7(b) Upper Bound:
+/-- Theorem 7(b) Upper Bound (taking per-attempt upper bounds as hypotheses):
     Averaging `g_P · E[τ_k] ≤ log(1/α) + log(1/q_k) + log(1/m_0)` over `π` yields
-    `g_P · C ≤ log(1/α) + H(π) + KL(π || q) + log(1/m_0)`. -/
-theorem thm7b_upper_bound {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
+    `g_P · C ≤ log(1/α) + H(π) + KL(π || q) + log(1/m_0)` in any `OrderedRealCarrier V` + `LogLaw V C`. -/
+theorem thm7b_upper_bound {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i))
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one)
-    {alpha m0 gP : RatQ} {tauK : Fin n → RatQ}
+    {alpha m0 : RatQ} {gP : V} {tauK : Fin n → V}
     (hAlpha : RatQ.lt RatQ.zero alpha) (hM0 : RatQ.lt RatQ.zero m0)
-    (hStep : ∀ i, RatQ.le (RatQ.mul gP (tauK i))
-      (RatQ.add (RatQ.add (L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha))
-                          (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
-                (L.fn (RatQ.divPos RatQ.one m0 hM0) (scDivPos_pos (by decide) hM0)))) :
+    (hStep : ∀ i, C.le (C.mul gP (tauK i))
+      (C.add (C.add (L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha))
+                    (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
+             (L.fn (RatQ.divPos RatQ.one m0 hM0) (scDivPos_pos (by decide) hM0)))) :
     let logInvA := L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha)
     let logInvM0 := L.fn (RatQ.divPos RatQ.one m0 hM0) (scDivPos_pos (by decide) hM0)
-    let C := sumFinRatQ (fun i => RatQ.mul (pi i) (tauK i))
-    RatQ.le (RatQ.mul gP C)
-      (RatQ.add (RatQ.add logInvA (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq))) logInvM0) := by
-  intro logInvA logInvM0 C
-  have hsum := scSumFinRatQ_le_sum (fun i =>
-    RatQ.mul_le_mul_of_nonneg_left (hStep i) (RatQ.le_of_lt (hpi i)))
-  have hL : RatQ.eqv (sumFinRatQ (fun i => RatQ.mul (pi i) (RatQ.mul gP (tauK i)))) (RatQ.mul gP C) := by
-    have hsw : ∀ i, RatQ.eqv (RatQ.mul (pi i) (RatQ.mul gP (tauK i))) (RatQ.mul gP (RatQ.mul (pi i) (tauK i))) := fun i =>
-      RatQ.eqv_trans (RatQ.eqv_symm (scMul_assoc (pi i) gP (tauK i)))
-        (RatQ.eqv_trans (scEqv_mul_congr (RatQ.mul_comm_eqv (pi i) gP) (RatQ.eqv_refl (tauK i)))
-          (scMul_assoc gP (pi i) (tauK i)))
-    exact RatQ.eqv_trans (scSumFinRatQ_congr hsw) (scSumFinRatQ_mul_left gP _)
-  have hR : RatQ.eqv
-      (sumFinRatQ (fun i => RatQ.mul (pi i) (RatQ.add (RatQ.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) logInvM0)))
-      (RatQ.add (RatQ.add logInvA (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq))) logInvM0) := by
+    let Ccost := sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (tauK i))
+    C.le (C.mul gP Ccost)
+      (C.add (C.add logInvA (C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq))) logInvM0) := by
+  intro logInvA logInvM0 Ccost
+  have hsum := sumFinV_le_sum C (fun i =>
+    C.mul_le_mul_of_nonneg_left (hStep i) (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi i))))
+  have hpiSumV : sumFinV C (fun i => C.ofRatQ (pi i)) = C.one := by
+    rw [sumFinV_ofRatQ C pi, C.ofRatQ_congr hpiSum, C.ofRatQ_one]
+  have hL : sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (C.mul gP (tauK i))) = C.mul gP Ccost := by
+    have hsw : ∀ i, C.mul (C.ofRatQ (pi i)) (C.mul gP (tauK i)) = C.mul gP (C.mul (C.ofRatQ (pi i)) (tauK i)) := by
+      intro i; rw [← C.mul_assoc, C.mul_comm (C.ofRatQ (pi i)) gP, C.mul_assoc]
+    rw [sumFinV_congr C hsw, sumFinV_mul_left C gP]
+  have hR :
+      sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (C.add (C.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) logInvM0)) =
+      C.add (C.add logInvA (C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq))) logInvM0 := by
     have hsp : ∀ i,
-        RatQ.eqv
-          (RatQ.mul (pi i) (RatQ.add (RatQ.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) logInvM0))
-          (RatQ.add (RatQ.add (RatQ.mul (pi i) logInvA)
-            (RatQ.mul (pi i) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))))
-            (RatQ.mul (pi i) logInvM0)) := fun i =>
-      RatQ.eqv_trans (scMul_add (pi i) _ logInvM0)
-        (scEqv_add_congr (scMul_add (pi i) logInvA _) (RatQ.eqv_refl _))
-    exact RatQ.eqv_trans (scSumFinRatQ_congr hsp)
-      (RatQ.eqv_trans (scSumFinRatQ_add _ _)
-        (scEqv_add_congr
-          (RatQ.eqv_trans (scSumFinRatQ_add _ _)
-            (scEqv_add_congr
-              (RatQ.eqv_trans (scSumFinRatQ_mul_right pi logInvA)
-                (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl logInvA)) (scOne_mul logInvA)))
-              (crossEntropy_eqv_entropy_add_kl L pi q hpi hq)))
-          (RatQ.eqv_trans (scSumFinRatQ_mul_right pi logInvM0)
-            (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl logInvM0)) (scOne_mul logInvM0)))))
-  exact scLe_of_eqv_right (scLe_of_eqv_left (RatQ.eqv_symm hL) hsum) hR
+        C.mul (C.ofRatQ (pi i)) (C.add (C.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) logInvM0) =
+        C.add (C.add (C.mul (C.ofRatQ (pi i)) logInvA)
+          (C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))))
+          (C.mul (C.ofRatQ (pi i)) logInvM0) := by
+      intro i; rw [C.mul_add, C.mul_add]
+    rw [sumFinV_congr C hsp, sumFinV_add C, sumFinV_add C,
+        sumFinV_mul_right C _ logInvA, sumFinV_mul_right C _ logInvM0, hpiSumV,
+        orc_one_mul C logInvA, orc_one_mul C logInvM0]
+    have hce : sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) =
+               C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq) :=
+      crossEntropy_eqv_entropy_add_kl C L pi q hpi hq
+    rw [hce]
+  rw [hL, hR] at hsum
+  exact hsum
 
-/-- Theorem 7 Eq. (4) Pillar-13 `QInterval` Sandwich (Power-One Kelly Bet):
-    `K_inf · C ∈ [L_bar, L_bar + log(1/m_0)]` with width `log(1/m_0)` independent of `π` and `q`. -/
-theorem thm7_eq4_interval_sandwich {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
+/-- Theorem 7 Eq. (4) Real-Carrier Interval Sandwich (Power-One Kelly Bet):
+    `L_bar ≤ K_inf · C ≤ L_bar + log(1/m_0)` with overshoot width `log(1/m_0)` independent of `π` and `q`. -/
+theorem thm7_eq4_interval_sandwich {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C)
+    (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i))
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one)
-    {alpha m0 kInf : RatQ} {tauK : Fin n → RatQ}
+    {alpha m0 : RatQ} {kInf : V} {tauK : Fin n → V}
     (hAlpha : RatQ.lt RatQ.zero alpha)
     (hM0Pos : RatQ.lt RatQ.zero m0) (hM0Le1 : RatQ.le m0 RatQ.one)
-    (hLo : ∀ i, RatQ.le
-      (RatQ.add (L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha))
-                (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
-      (RatQ.mul kInf (tauK i)))
-    (hHi : ∀ i, RatQ.le (RatQ.mul kInf (tauK i))
-      (RatQ.add (RatQ.add (L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha))
-                          (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
-                (L.fn (RatQ.divPos RatQ.one m0 hM0Pos) (scDivPos_pos (by decide) hM0Pos)))) :
+    (hLo : ∀ i, C.le
+      (C.add (L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha))
+             (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
+      (C.mul kInf (tauK i)))
+    (hHi : ∀ i, C.le (C.mul kInf (tauK i))
+      (C.add (C.add (L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha))
+                    (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))
+             (L.fn (RatQ.divPos RatQ.one m0 hM0Pos) (scDivPos_pos (by decide) hM0Pos)))) :
     let logInvA := L.fn (RatQ.divPos RatQ.one alpha hAlpha) (scDivPos_pos (by decide) hAlpha)
     let logInvM0 := L.fn (RatQ.divPos RatQ.one m0 hM0Pos) (scDivPos_pos (by decide) hM0Pos)
-    let lBar := RatQ.add logInvA (RatQ.add (entropyLog L pi hpi) (klLog L pi q hpi hq))
-    have hM0Nonneg : RatQ.le RatQ.zero logInvM0 := by
-      have h1le : RatQ.le RatQ.one (RatQ.divPos RatQ.one m0 hM0Pos) := by
-        rw [RatQ.le_divPos_iff RatQ.one m0 RatQ.one hM0Pos]
-        exact scLe_of_eqv_left (scOne_mul m0) hM0Le1
-      exact scLe_of_eqv_left (RatQ.eqv_symm (logLaw_one_eqv_zero L)) (L.mono (by decide) _ h1le)
-    ResubmissionPriceSpec (RatQ.mul kInf (sumFinRatQ (fun i => RatQ.mul (pi i) (tauK i))))
-      (thm7PriceQInterval lBar logInvM0 hM0Nonneg) := by
-  intro logInvA logInvM0 lBar hM0Nonneg
-  refine ⟨?_, thm7b_upper_bound L pi q hpi hq hpiSum hAlpha hM0Pos hHi⟩
-  have hStep0 : ∀ i, RatQ.le
-      (RatQ.sub (RatQ.mul (RatQ.sub RatQ.one RatQ.zero)
-        (RatQ.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) RatQ.zero)
-      (RatQ.mul kInf (tauK i)) := by
-    intro i
-    have h10 : RatQ.eqv (RatQ.sub RatQ.one RatQ.zero) RatQ.one := by decide
-    have hs : RatQ.eqv
-        (RatQ.sub (RatQ.mul (RatQ.sub RatQ.one RatQ.zero)
-          (RatQ.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) RatQ.zero)
-        (RatQ.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i)))) :=
-      RatQ.eqv_trans (scAdd_zero _)
-        (RatQ.eqv_trans (scEqv_mul_congr h10 (RatQ.eqv_refl _)) (scOne_mul _))
-    exact scLe_of_eqv_left hs (hLo i)
-  have h7a := thm7a_lower_bound L pi q hpi hq hpiSum hAlpha hStep0
-  have h10 : RatQ.eqv (RatQ.sub RatQ.one RatQ.zero) RatQ.one := by decide
-  have hlEq : RatQ.eqv lBar (RatQ.sub (RatQ.mul (RatQ.sub RatQ.one RatQ.zero) lBar) RatQ.zero) :=
-    RatQ.eqv_symm (RatQ.eqv_trans (scAdd_zero _)
-      (RatQ.eqv_trans (scEqv_mul_congr h10 (RatQ.eqv_refl lBar)) (scOne_mul lBar)))
-  exact scLe_of_eqv_left hlEq h7a
+    let lBar := C.add logInvA (C.add (entropyLog C L pi hpi) (klLog C L pi q hpi hq))
+    let Ccost := sumFinV C (fun i => C.mul (C.ofRatQ (pi i)) (tauK i))
+    C.le C.zero logInvM0 ∧ C.le lBar (C.mul kInf Ccost) ∧ C.le (C.mul kInf Ccost) (C.add lBar logInvM0) := by
+  intro logInvA logInvM0 lBar Ccost
+  have hM0Nonneg : C.le C.zero logInvM0 := by
+    have h1le : RatQ.le RatQ.one (RatQ.divPos RatQ.one m0 hM0Pos) := by
+      rw [RatQ.le_divPos_iff RatQ.one m0 RatQ.one hM0Pos]
+      exact scLe_of_eqv_left (scOne_mul m0) hM0Le1
+    rw [← logLaw_one_eqv_zero C L]
+    exact L.mono (by decide) _ h1le
+  have hNegZero : C.neg C.zero = C.zero := by
+    have hz := C.add_neg_cancel C.zero
+    rw [orc_zero_add] at hz
+    exact hz
+  have hSubZero : ∀ x : V, C.sub x C.zero = x := by
+    intro x; unfold OrderedRealCarrier.sub; rw [hNegZero, C.add_zero]
+  refine ⟨hM0Nonneg, ?_, thm7b_upper_bound C L pi q hpi hq hpiSum hAlpha hM0Pos hHi⟩
+  have hStep0 : ∀ i, C.le
+      (C.sub (C.mul (C.sub C.one C.zero)
+        (C.add logInvA (L.fn (RatQ.divPos RatQ.one (q i) (hq i)) (scDivPos_pos (by decide) (hq i))))) C.zero)
+      (C.mul kInf (tauK i)) := by
+    intro i; rw [hSubZero, hSubZero, orc_one_mul]; exact hLo i
+  have h7a := thm7a_lower_bound C L pi q hpi hq hpiSum hAlpha hStep0
+  dsimp only at h7a
+  rw [hSubZero, hSubZero, orc_one_mul] at h7a
+  exact h7a
 
-/-! ### Corollary 8 (No Schedule Is Cheap Everywhere) & Harmonic Divergence -/
+/-- Carrier-free constructive Tier-1 `ResubmissionPriceSpec` enclosure on exact `QInterval`. -/
+theorem thm7_rat_price_enclosure (lBar logInvM0 kInfCost : RatQ)
+    (hM0 : RatQ.le RatQ.zero logInvM0)
+    (hLo : RatQ.le lBar kInfCost)
+    (hHi : RatQ.le kInfCost (RatQ.add lBar logInvM0)) :
+    ResubmissionPriceSpec kInfCost (thm7PriceQInterval lBar logInvM0 hM0) :=
+  ⟨hLo, hHi⟩
 
-/-- Pigeonhole minimum weight: for any sub-probability `q` on `Fin N` (`N > 0`, `∑ q ≤ 1`),
-    there exists some attempt `k` with `q_k ≤ 1/N` (costing at least `log N` nats). -/
-theorem cor8_exists_weight_le_inv_n {N : Nat} (hN : 0 < N) (q : Fin N → RatQ)
+/-! ### Proposition 9(d) Pigeonhole Weight Bound & Oresme Harmonic Divergence -/
+
+/-- Proposition 9(d) Pigeonhole Minimum Weight: for any sub-probability `q` on `Fin N` (`N > 0`, `∑ q ≤ 1`),
+    there exists some attempt `k` with `q_k ≤ 1/N` (implying worst-case attempt penalty ≥ `log N`). -/
+theorem prop9d_exists_weight_le_inv_n {N : Nat} (hN : 0 < N) (q : Fin N → RatQ)
     (hqSum : RatQ.le (sumFinRatQ q) RatQ.one) :
     ∃ k : Fin N, RatQ.le (q k) (RatQ.mkQ 1 N hN) := by
-  -- Constructive finite search: if all q_k > 1/N, then ∑ q_k > N * (1/N) = 1, contradiction!
   have hsearch : ∀ (m : Nat) (f : Fin m → RatQ),
       (∃ i : Fin m, RatQ.le (f i) (RatQ.mkQ 1 N hN)) ∨
       (∀ i : Fin m, RatQ.lt (RatQ.mkQ 1 N hN) (f i)) := by
@@ -512,7 +733,6 @@ theorem cor8_exists_weight_le_inv_n {N : Nat} (hN : 0 < N) (q : Fin N → RatQ)
   cases hsearch N q with
   | inl hex => exact hex
   | inr hall =>
-    -- Sum of strict inequalities over N ≥ 1 terms gives 1 < ∑ q, contradicting ∑ q ≤ 1
     have hgt : ∀ (m : Nat) (hm : 0 < m) (f : Fin m → RatQ),
         (∀ i : Fin m, RatQ.lt (RatQ.mkQ 1 N hN) (f i)) →
         RatQ.lt (RatQ.mul (RatQ.ofNat m) (RatQ.mkQ 1 N hN)) (sumFinRatQ f) := by
@@ -574,7 +794,7 @@ theorem cor8_exists_weight_le_inv_n {N : Nat} (hN : 0 < N) (q : Fin N → RatQ)
     have hgt1 : RatQ.lt RatQ.one (sumFinRatQ q) := scLt_of_eqv_left (RatQ.eqv_symm hN1) hcontra1
     exact False.elim (Int.lt_irrefl _ (RatQ.lt_of_lt_of_le hgt1 hqSum))
 
-/-- Harmonic block lower bound helper: `∑_{i=1}^j 1/(k+i) ≥ j/(k+j)` (Cor. 8). -/
+/-- Harmonic block lower bound helper: `∑_{i=1}^j 1/(k+i) ≥ j/(k+j)`. -/
 private theorem scHarmonic_add_ge_half (k : Nat) (hk : 0 < k) :
     ∀ j : Nat, RatQ.le (RatQ.mul (RatQ.ofNat j) (RatQ.mkQ 1 (k + j) (Nat.add_pos_left hk j)))
                        (RatQ.sub (scHarmonic (k + j)) (scHarmonic k)) := by
@@ -621,7 +841,10 @@ private theorem scHarmonic_add_ge_half (k : Nat) (hk : 0 < k) :
           (RatQ.eqv_symm (scAdd_assoc (scHarmonic (k + r)) (scInvNatSucc (k + r)) (RatQ.neg (scHarmonic k)))))
     exact scLe_of_eqv_right (scLe_of_eqv_left hL hsum) hR
 
-theorem cor8_harmonic_dyadic_divergence (m : Nat) :
+/-- Oresme harmonic divergence lower bound `H_{2^m} ≥ 1 + m / 2`, constructively ruling out
+    infinite `1/k`-tail schedules (note: full Corollary 8 `∑ 1/(k log k)` / Elias–Rissanen
+    universal schedule is outside the finite-rational scope). -/
+theorem harmonic_dyadic_divergence (m : Nat) :
     RatQ.le (RatQ.add RatQ.one (RatQ.mul (RatQ.ofNat m) (scMkQ 1 2))) (scHarmonic (2 ^ m)) := by
   induction m with
   | zero => decide
@@ -667,7 +890,8 @@ theorem prop9_uniform_sum_one (N : Nat) (hN : 0 < N) :
     rw [Int.mul_one, Int.natCast_one, Int.mul_one, Int.one_mul, Nat.one_mul]
   exact RatQ.eqv_trans h1 h2
 
-theorem prop9_uniform_kl_le_logN {N : Nat} (hN : 0 < N) (L : LogLaw) (pi : Fin N → RatQ)
+theorem prop9_uniform_kl_le_logN {V : Type} {N : Nat} (hN : 0 < N)
+    (C : OrderedRealCarrier V) (L : LogLaw V C) (pi : Fin N → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i))
     (hpiLe1 : ∀ i, RatQ.le (pi i) RatQ.one)
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one) :
@@ -675,26 +899,27 @@ theorem prop9_uniform_kl_le_logN {N : Nat} (hN : 0 < N) (L : LogLaw) (pi : Fin N
       show (0 : Int) * 1 < (N : Int) * 1; rw [Int.zero_mul, Int.mul_one]; exact Int.natCast_pos.mpr hN
     have huPos : ∀ i : Fin N, RatQ.lt RatQ.zero (uniformSched N hN i) := by
       intro _; show (0 : Int) * (N : Int) < 1 * 1; rw [Int.zero_mul, Int.mul_one]; decide
-    RatQ.le (klLog L pi (uniformSched N hN) hpi huPos) (L.fn (RatQ.ofNat N) hNPos) := by
+    C.le (klLog C L pi (uniformSched N hN) hpi huPos) (L.fn (RatQ.ofNat N) hNPos) := by
   intro hNPos huPos
   have hinvU : ∀ i : Fin N, RatQ.eqv (RatQ.divPos RatQ.one (uniformSched N hN i) (huPos i)) (RatQ.ofNat N) := by
     intro i
     show (1 * (N : Int)) * ((1 : Nat) : Int) = (N : Int) * ((1 * (1 : Int).toNat : Nat) : Int)
     have h11 : ((1 * (1 : Int).toNat : Nat) : Int) = 1 := rfl
     rw [Int.one_mul, Int.natCast_one, Int.mul_one, h11, Int.mul_one]
-  have hce : RatQ.eqv (crossEntropyLog L pi (uniformSched N hN) huPos) (L.fn (RatQ.ofNat N) hNPos) := by
-    have h1 := scSumFinRatQ_congr (fun i =>
-      scEqv_mul_congr (RatQ.eqv_refl (pi i))
-        (L.congr (scDivPos_pos (by decide) (huPos i)) hNPos (hinvU i)))
-    exact RatQ.eqv_trans h1
-      (RatQ.eqv_trans (scSumFinRatQ_mul_right pi (L.fn (RatQ.ofNat N) hNPos))
-        (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl _)) (scOne_mul _)))
-  have hdec := crossEntropy_eqv_entropy_add_kl L pi (uniformSched N hN) hpi huPos
-  have hent := entropyLog_nonneg L pi hpi hpiLe1
-  have hle := RatQ.add_le_add hent (RatQ.le_refl (klLog L pi (uniformSched N hN) hpi huPos))
-  exact scLe_of_eqv_right
-    (scLe_of_eqv_left (RatQ.eqv_symm (scZero_add _)) hle)
-    (RatQ.eqv_trans (RatQ.eqv_symm hdec) hce)
+  have hpiSumV : sumFinV C (fun i => C.ofRatQ (pi i)) = C.one := by
+    rw [sumFinV_ofRatQ C pi, C.ofRatQ_congr hpiSum, C.ofRatQ_one]
+  have hce : crossEntropyLog C L pi (uniformSched N hN) huPos = L.fn (RatQ.ofNat N) hNPos := by
+    unfold crossEntropyLog
+    have h1 : ∀ i : Fin N,
+        C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.divPos RatQ.one (uniformSched N hN i) (huPos i)) (scDivPos_pos (by decide) (huPos i))) =
+        C.mul (C.ofRatQ (pi i)) (L.fn (RatQ.ofNat N) hNPos) := fun i =>
+      congrArg (C.mul (C.ofRatQ (pi i))) (L.congr (scDivPos_pos (by decide) (huPos i)) hNPos (hinvU i))
+    rw [sumFinV_congr C h1, sumFinV_mul_right C _ (L.fn (RatQ.ofNat N) hNPos), hpiSumV, orc_one_mul]
+  have hdec := crossEntropy_eqv_entropy_add_kl C L pi (uniformSched N hN) hpi huPos
+  have hent := entropyLog_nonneg C L pi hpi hpiLe1
+  have hle := C.add_le_add hent (C.le_refl (klLog C L pi (uniformSched N hN) hpi huPos))
+  rw [orc_zero_add, ← hdec, hce] at hle
+  exact hle
 
 private theorem sumFinRatQ_invNatSucc_eqv_harmonic (N : Nat) :
     RatQ.eqv (sumFinRatQ (fun k : Fin N => scInvNatSucc k.val)) (scHarmonic N) := by
@@ -720,11 +945,10 @@ theorem prop9_harmonic_sum_one (N : Nat) (hN : 0 < N) :
       rw [RatQ.divPos_le_iff _ _ _ hHN]; exact RatQ.le_of_eqv (RatQ.eqv_symm hmul)
     · unfold harmonicSched
       rw [RatQ.le_divPos_iff _ _ _ hHN]; exact RatQ.le_of_eqv hmul
-  have hsum := RatQ.eqv_trans (scSumFinRatQ_congr hfac)
+  exact RatQ.eqv_trans (scSumFinRatQ_congr hfac)
     (RatQ.eqv_trans (scSumFinRatQ_mul_right (fun k : Fin N => scInvNatSucc k.val) (RatQ.divPos RatQ.one (scHarmonic N) hHN))
       (RatQ.eqv_trans (scEqv_mul_congr (sumFinRatQ_invNatSucc_eqv_harmonic N) (RatQ.eqv_refl _))
         (scMul_divPos_cancel RatQ.one (scHarmonic N) hHN)))
-  exact hsum
 
 theorem prop9_harmonic_strict_decreasing (N : Nat) (hN : 0 < N)
     (k1 k2 : Fin N) (hlt : k1.val < k2.val) :
@@ -752,10 +976,11 @@ theorem prop9_harmonic_strict_decreasing (N : Nat) (hN : 0 < N)
   exact scLt_of_eqv_right hadd
     (RatQ.eqv_trans (RatQ.add_comm_eqv _ _) (scSub_add_cancel _ _))
 
-/-- Proposition 9(c) Redundancy-Capacity Easy Half:
+/-- Proposition 9(c) Redundancy-Capacity Easy Half in `OrderedRealCarrier V` + `LogLaw V C`:
     For any mixture `π̄_w = ∑_j w_j π_j` and any positive schedule `q`,
     `∑_j w_j KL(π_j || q) = ∑_j w_j KL(π_j || π̄_w) + KL(π̄_w || q) ≥ ∑_j w_j KL(π_j || π̄_w)`. -/
-theorem prop9c_redundancy_capacity_lower {M N : Nat} (L : LogLaw)
+theorem prop9c_redundancy_capacity_lower {V : Type} {M N : Nat}
+    (C : OrderedRealCarrier V) (L : LogLaw V C)
     (w : Fin M → RatQ) (pis : Fin M → Fin N → RatQ) (q : Fin N → RatQ)
     (hwPos : ∀ j, RatQ.lt RatQ.zero (w j))
     (hwSum : RatQ.eqv (sumFinRatQ w) RatQ.one)
@@ -766,12 +991,9 @@ theorem prop9c_redundancy_capacity_lower {M N : Nat} (L : LogLaw)
     let piBar : Fin N → RatQ := fun i => sumFinRatQ (fun j => RatQ.mul (w j) (pis j i))
     have hBarPos : ∀ i, RatQ.lt RatQ.zero (piBar i) := by
       intro i
-      -- Since M > 0 follows from ∑ w = 1, wait: derive M > 0 from hwSum!
       cases M with
       | zero =>
-        have h01 : (0 : Int) = 1 := by
-          have hs : RatQ.eqv RatQ.zero RatQ.one := hwSum
-          exact hs
+        have h01 : (0 : Int) = 1 := hwSum
         exact False.elim (absurd h01 (by decide))
       | succ m =>
         have hterm0 : RatQ.lt RatQ.zero (RatQ.mul (w ⟨m, Nat.lt_succ_self m⟩) (pis ⟨m, Nat.lt_succ_self m⟩ i)) :=
@@ -782,17 +1004,15 @@ theorem prop9c_redundancy_capacity_lower {M N : Nat} (L : LogLaw)
         have hsum := RatQ.add_le_add hpreNonneg
           (RatQ.le_refl (RatQ.mul (w ⟨m, Nat.lt_succ_self m⟩) (pis ⟨m, Nat.lt_succ_self m⟩ i)))
         exact RatQ.lt_of_lt_of_le hterm0 (scLe_of_eqv_left (RatQ.eqv_symm (scZero_add _)) hsum)
-    RatQ.le
-      (sumFinRatQ (fun j => RatQ.mul (w j) (klLog L (pis j) piBar (hpiPos j) hBarPos)))
-      (sumFinRatQ (fun j => RatQ.mul (w j) (klLog L (pis j) q (hpiPos j) hqPos))) := by
+    C.le
+      (sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) piBar (hpiPos j) hBarPos)))
+      (sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) q (hpiPos j) hqPos))) := by
   intro piBar hBarPos
-  -- Identity: ∑_j w_j KL(π_j || q) ≈ ∑_j w_j KL(π_j || π̄_w) + KL(π̄_w || q)
   have hlogSplit : ∀ (j : Fin M) (i : Fin N),
-      RatQ.eqv
-        (L.fn (RatQ.divPos (pis j i) (q i) (hqPos i)) (scDivPos_pos (hpiPos j i) (hqPos i)))
-        (RatQ.add
-          (L.fn (RatQ.divPos (pis j i) (piBar i) (hBarPos i)) (scDivPos_pos (hpiPos j i) (hBarPos i)))
-          (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))) := by
+      L.fn (RatQ.divPos (pis j i) (q i) (hqPos i)) (scDivPos_pos (hpiPos j i) (hqPos i)) =
+      C.add
+        (L.fn (RatQ.divPos (pis j i) (piBar i) (hBarPos i)) (scDivPos_pos (hpiPos j i) (hBarPos i)))
+        (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i))) := by
     intro j i
     have hprod : RatQ.eqv
         (RatQ.mul (RatQ.divPos (pis j i) (piBar i) (hBarPos i)) (RatQ.divPos (piBar i) (q i) (hqPos i)))
@@ -806,54 +1026,71 @@ theorem prop9c_redundancy_capacity_lower {M N : Nat} (L : LogLaw)
       apply RatQ.le_antisymm_eqv
       · rw [RatQ.le_divPos_iff (pis j i) (q i) _ (hqPos i)]; exact RatQ.le_of_eqv hmul
       · rw [RatQ.divPos_le_iff (pis j i) (q i) _ (hqPos i)]; exact RatQ.le_of_eqv (RatQ.eqv_symm hmul)
-    exact RatQ.eqv_trans (L.congr _ _ (RatQ.eqv_symm hprod)) (L.mul_add _ _ _ _)
+    exact Eq.trans (L.congr _ _ (RatQ.eqv_symm hprod)) (L.mul_add _ _ _ _)
   have hKLj : ∀ j : Fin M,
-      RatQ.eqv (klLog L (pis j) q (hpiPos j) hqPos)
-               (RatQ.add (klLog L (pis j) piBar (hpiPos j) hBarPos)
-                         (sumFinRatQ (fun i => RatQ.mul (pis j i)
-                           (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))))) := fun j =>
-    RatQ.eqv_trans
-      (scSumFinRatQ_congr (fun i => RatQ.eqv_trans (scEqv_mul_congr (RatQ.eqv_refl _) (hlogSplit j i)) (scMul_add _ _ _)))
-      (scSumFinRatQ_add _ _)
+      klLog C L (pis j) q (hpiPos j) hqPos =
+      C.add (klLog C L (pis j) piBar (hpiPos j) hBarPos)
+            (sumFinV C (fun i => C.mul (C.ofRatQ (pis j i))
+              (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i))))) := by
+    intro j
+    unfold klLog
+    have hterm : ∀ i : Fin N,
+        C.mul (C.ofRatQ (pis j i)) (L.fn (RatQ.divPos (pis j i) (q i) (hqPos i)) (scDivPos_pos (hpiPos j i) (hqPos i))) =
+        C.add
+          (C.mul (C.ofRatQ (pis j i)) (L.fn (RatQ.divPos (pis j i) (piBar i) (hBarPos i)) (scDivPos_pos (hpiPos j i) (hBarPos i))))
+          (C.mul (C.ofRatQ (pis j i)) (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))) := by
+      intro i; rw [hlogSplit j i, C.mul_add]
+    rw [sumFinV_congr C hterm, sumFinV_add C]
   have htot :
-      RatQ.eqv
-        (sumFinRatQ (fun j => RatQ.mul (w j) (klLog L (pis j) q (hpiPos j) hqPos)))
-        (RatQ.add
-          (sumFinRatQ (fun j => RatQ.mul (w j) (klLog L (pis j) piBar (hpiPos j) hBarPos)))
-          (klLog L piBar q hBarPos hqPos)) := by
-    have h1 := RatQ.eqv_trans
-      (scSumFinRatQ_congr (fun j => RatQ.eqv_trans (scEqv_mul_congr (RatQ.eqv_refl (w j)) (hKLj j)) (scMul_add (w j) _ _)))
-      (scSumFinRatQ_add _ _)
-    have h2 : RatQ.eqv
-        (sumFinRatQ (fun j => RatQ.mul (w j) (sumFinRatQ (fun i => RatQ.mul (pis j i)
-          (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))))))
-        (klLog L piBar q hBarPos hqPos) := by
+      sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) q (hpiPos j) hqPos)) =
+      C.add
+        (sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) piBar (hpiPos j) hBarPos)))
+        (klLog C L piBar q hBarPos hqPos) := by
+    have h1 :
+        sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) q (hpiPos j) hqPos)) =
+        C.add
+          (sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) piBar (hpiPos j) hBarPos)))
+          (sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (sumFinV C (fun i => C.mul (C.ofRatQ (pis j i))
+            (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i))))))) := by
+      have hm : ∀ j : Fin M,
+          C.mul (C.ofRatQ (w j)) (klLog C L (pis j) q (hpiPos j) hqPos) =
+          C.add (C.mul (C.ofRatQ (w j)) (klLog C L (pis j) piBar (hpiPos j) hBarPos))
+                (C.mul (C.ofRatQ (w j)) (sumFinV C (fun i => C.mul (C.ofRatQ (pis j i))
+                  (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))))) := by
+        intro j; rw [hKLj j, C.mul_add]
+      rw [sumFinV_congr C hm, sumFinV_add C]
+    have h2 :
+        sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (sumFinV C (fun i => C.mul (C.ofRatQ (pis j i))
+          (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))))) =
+        klLog C L piBar q hBarPos hqPos := by
       have hpush : ∀ j : Fin M,
-          RatQ.eqv
-            (RatQ.mul (w j) (sumFinRatQ (fun i => RatQ.mul (pis j i)
-              (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i))))))
-            (sumFinRatQ (fun i => RatQ.mul (RatQ.mul (w j) (pis j i))
-              (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i))))) := fun j =>
-        RatQ.eqv_trans (RatQ.eqv_symm (scSumFinRatQ_mul_left (w j) _))
-          (scSumFinRatQ_congr (fun i => RatQ.eqv_symm (scMul_assoc (w j) (pis j i) _)))
-      exact RatQ.eqv_trans (scSumFinRatQ_congr hpush)
-        (RatQ.eqv_trans (scSumFinRatQ_swap _)
-          (scSumFinRatQ_congr (fun i => scSumFinRatQ_mul_right (fun j => RatQ.mul (w j) (pis j i)) _)))
-    exact RatQ.eqv_trans h1 (scEqv_add_congr (RatQ.eqv_refl _) h2)
-  -- Show ∑ piBar = 1 so Gibbs gives KL(piBar || q) ≥ 0
+          C.mul (C.ofRatQ (w j)) (sumFinV C (fun i => C.mul (C.ofRatQ (pis j i))
+            (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i))))) =
+          sumFinV C (fun i => C.mul (C.ofRatQ (RatQ.mul (w j) (pis j i)))
+            (L.fn (RatQ.divPos (piBar i) (q i) (hqPos i)) (scDivPos_pos (hBarPos i) (hqPos i)))) := by
+        intro j
+        rw [← sumFinV_mul_left C (C.ofRatQ (w j))]
+        apply sumFinV_congr C
+        intro i; rw [← C.mul_assoc, ← C.ofRatQ_mul]
+      rw [sumFinV_congr C hpush, sumFinV_swap C]
+      apply sumFinV_congr C
+      intro i
+      rw [sumFinV_mul_right C, sumFinV_ofRatQ C]
+    rw [h1, h2]
   have hBarSum : RatQ.eqv (sumFinRatQ piBar) RatQ.one :=
     RatQ.eqv_trans (RatQ.eqv_symm (scSumFinRatQ_swap (fun j i => RatQ.mul (w j) (pis j i))))
       (RatQ.eqv_trans
         (scSumFinRatQ_congr (fun j => RatQ.eqv_trans (scSumFinRatQ_mul_left (w j) (pis j))
           (RatQ.eqv_trans (scEqv_mul_congr (RatQ.eqv_refl (w j)) (hpiSum j)) (scMul_one (w j)))))
         hwSum)
-  have hklNN : RatQ.le RatQ.zero (klLog L piBar q hBarPos hqPos) :=
-    gibbs_kl_nonneg L piBar q hBarPos hqPos
+  have hklNN : C.le C.zero (klLog C L piBar q hBarPos hqPos) :=
+    gibbs_kl_nonneg C L piBar q hBarPos hqPos
       ⟨fun i => RatQ.le_of_lt (hBarPos i), hBarSum, hqPos, hqSum⟩
-  have hle := RatQ.add_le_add
-    (RatQ.le_refl (sumFinRatQ (fun j => RatQ.mul (w j) (klLog L (pis j) piBar (hpiPos j) hBarPos))))
+  have hle := C.add_le_add
+    (C.le_refl (sumFinV C (fun j => C.mul (C.ofRatQ (w j)) (klLog C L (pis j) piBar (hpiPos j) hBarPos))))
     hklNN
-  exact scLe_of_eqv_right (scLe_of_eqv_left (RatQ.eqv_symm (scAdd_zero _)) hle) (RatQ.eqv_symm htot)
+  rw [C.add_zero, ← htot] at hle
+  exact hle
 
 /-! ### Theorem 10: Learned Laplace-Smoothed Schedule (Exact `RatQ` Validity Under Adversarial Counts) -/
 
@@ -955,8 +1192,9 @@ theorem thm10a_adversarial_counts_lineage_valid {N : Nat} (hN : 0 < N) {alpha ep
     (RatQ.le_of_eqv (thm10_learned_sched_sum_one hN eps counts))
 
 /-- Theorem 10(b) Pathwise KL Ceiling: for EVERY count vector `counts`,
-    `KL(π || q̂) ≤ log(N / ε) - H(π) ≤ log(N / ε)`. -/
-theorem thm10b_pathwise_kl_ceiling {N : Nat} (hN : 0 < N) (L : LogLaw)
+    `KL(π || q̂) ≤ log(N / ε) - H(π)` AND `KL(π || q̂) ≤ log(N / ε)` in any `OrderedRealCarrier V` + `LogLaw V C`. -/
+theorem thm10b_pathwise_kl_ceiling {V : Type} {N : Nat} (hN : 0 < N)
+    (C : OrderedRealCarrier V) (L : LogLaw V C)
     {eps : RatQ} (heps0 : RatQ.lt RatQ.zero eps) (heps1 : RatQ.le eps RatQ.one)
     (counts : Fin N → Nat) (pi : Fin N → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i))
@@ -970,10 +1208,11 @@ theorem thm10b_pathwise_kl_ceiling {N : Nat} (hN : 0 < N) (L : LogLaw)
       have hNPos : RatQ.lt RatQ.zero (RatQ.ofNat N) := by
         show (0 : Int) * 1 < (N : Int) * 1; rw [Int.zero_mul, Int.mul_one]; exact Int.natCast_pos.mpr hN
       exact scDivPos_pos hNPos heps0
-    RatQ.le (klLog L pi (learnedSched N hN eps counts) hpi hqPos)
-            (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) := by
+    C.le (klLog C L pi (learnedSched N hN eps counts) hpi hqPos)
+         (C.sub (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) (entropyLog C L pi hpi)) ∧
+    C.le (klLog C L pi (learnedSched N hN eps counts) hpi hqPos)
+         (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) := by
   intro hqPos hNEpsPos
-  -- Pointwise 1/q̂_k ≤ N/ε
   have hpt : ∀ k : Fin N,
       RatQ.le (RatQ.divPos RatQ.one (learnedSched N hN eps counts k) (hqPos k))
               (RatQ.divPos (RatQ.ofNat N) eps heps0) := by
@@ -993,23 +1232,26 @@ theorem thm10b_pathwise_kl_ceiling {N : Nat} (hN : 0 < N) (L : LogLaw)
       · rw [RatQ.divPos_le_iff RatQ.one _ _ hfl.1]; exact RatQ.le_of_eqv (RatQ.eqv_symm hmul)
       · rw [RatQ.le_divPos_iff RatQ.one _ _ hfl.1]; exact RatQ.le_of_eqv hmul
     exact scLe_of_eqv_right h1 hEq
-  have hceLe : RatQ.le (crossEntropyLog L pi (learnedSched N hN eps counts) hqPos)
-                       (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) := by
-    have hsum := scSumFinRatQ_le_sum (fun k =>
-      RatQ.mul_le_mul_of_nonneg_left
+  have hpiSumV : sumFinV C (fun i => C.ofRatQ (pi i)) = C.one := by
+    rw [sumFinV_ofRatQ C pi, C.ofRatQ_congr hpiSum, C.ofRatQ_one]
+  have hceLe : C.le (crossEntropyLog C L pi (learnedSched N hN eps counts) hqPos)
+                    (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) := by
+    have hsum := sumFinV_le_sum C (fun k =>
+      C.mul_le_mul_of_nonneg_left
         (L.mono (scDivPos_pos (by decide) (hqPos k)) hNEpsPos (hpt k))
-        (RatQ.le_of_lt (hpi k)))
-    have hR : RatQ.eqv (sumFinRatQ (fun k => RatQ.mul (pi k) (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos)))
-                       (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) :=
-      RatQ.eqv_trans (scSumFinRatQ_mul_right pi _)
-        (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl _)) (scOne_mul _))
-    exact scLe_of_eqv_right hsum hR
-  have hdec := crossEntropy_eqv_entropy_add_kl L pi (learnedSched N hN eps counts) hpi hqPos
-  have hent := entropyLog_nonneg L pi hpi hpiLe1
-  have hle := RatQ.add_le_add hent (RatQ.le_refl (klLog L pi (learnedSched N hN eps counts) hpi hqPos))
-  exact RatQ.le_trans
-    (scLe_of_eqv_right (scLe_of_eqv_left (RatQ.eqv_symm (scZero_add _)) hle) (RatQ.eqv_symm hdec))
-    hceLe
+        (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi k))))
+    rw [sumFinV_mul_right C _ (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos), hpiSumV, orc_one_mul] at hsum
+    exact hsum
+  have hdec := crossEntropy_eqv_entropy_add_kl C L pi (learnedSched N hN eps counts) hpi hqPos
+  have hAddLe : C.le (C.add (klLog C L pi (learnedSched N hN eps counts) hpi hqPos) (entropyLog C L pi hpi))
+                     (L.fn (RatQ.divPos (RatQ.ofNat N) eps heps0) hNEpsPos) := by
+    rw [C.add_comm, ← hdec]
+    exact hceLe
+  have hSubBound := orc_le_sub_of_add_le C hAddLe
+  have hent := entropyLog_nonneg C L pi hpi hpiLe1
+  have hle := C.add_le_add hent (C.le_refl (klLog C L pi (learnedSched N hN eps counts) hpi hqPos))
+  rw [orc_zero_add, ← hdec] at hle
+  exact ⟨hSubBound, C.le_trans hle hceLe⟩
 
 /-! ### Theorem 11: Level-Tuned Geometric Grid & Mixture Supermartingale Preservation -/
 
@@ -1164,10 +1406,11 @@ private theorem prefix_nonincreasing_le_sum {N : Nat} (pi : Fin N → RatQ)
           (scLe_of_eqv_left (RatQ.eqv_symm (scAdd_zero _)) (RatQ.add_le_add (RatQ.le_refl _) hlast))
   exact haux N pi hnonneg hanti k
 
-/-- Proposition 9(d) Monotone-Class Minimax Excess Bound:
+/-- Proposition 9(d) Monotone-Class Minimax Excess Bound in `OrderedRealCarrier V` + `LogLaw V C`:
     For EVERY non-increasing distribution `π ∈ Π_N^↓`, the harmonic schedule `q_k = 1 / ((k+1) H_N)`
     satisfies `KL(π || q^{harm}) ≤ log(H_N)`. -/
-theorem prop9d_harmonic_nonincreasing_kl_le_logH {N : Nat} (hN : 0 < N) (L : LogLaw)
+theorem prop9d_harmonic_nonincreasing_kl_le_logH {V : Type} {N : Nat} (hN : 0 < N)
+    (C : OrderedRealCarrier V) (L : LogLaw V C)
     (pi : Fin N → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i))
     (hpiSum : RatQ.eqv (sumFinRatQ pi) RatQ.one)
@@ -1179,8 +1422,8 @@ theorem prop9d_harmonic_nonincreasing_kl_le_logH {N : Nat} (hN : 0 < N) (L : Log
         show (0 : Int) * ((k.val + 1 : Nat) : Int) < 1 * 1
         rw [Int.zero_mul, Int.mul_one]; decide
       exact scDivPos_pos hinvPos (scHarmonic_pos N hN)
-    RatQ.le (klLog L pi (harmonicSched N hN) hpi hqPos)
-            (L.fn (scHarmonic N) (scHarmonic_pos N hN)) := by
+    C.le (klLog C L pi (harmonicSched N hN) hpi hqPos)
+         (L.fn (scHarmonic N) (scHarmonic_pos N hN)) := by
   intro hqPos
   have hHN := scHarmonic_pos N hN
   have hpt : ∀ k : Fin N,
@@ -1190,12 +1433,8 @@ theorem prop9d_harmonic_nonincreasing_kl_le_logH {N : Nat} (hN : 0 < N) (L : Log
     have hprod : RatQ.eqv (RatQ.mul (scHarmonic N) (harmonicSched N hN k)) (scInvNatSucc k.val) := by
       unfold harmonicSched
       exact scMul_divPos_cancel (scInvNatSucc k.val) (scHarmonic N) hHN
-    -- (k+1) * pi k ≤ ∑ pi ≈ 1, so pi k ≤ 1 / (k+1) = scInvNatSucc k.val
     have hpref := scLe_of_eqv_right
       (prefix_nonincreasing_le_sum pi (fun i => RatQ.le_of_lt (hpi i)) hanti k) hpiSum
-    have hkPos : RatQ.lt RatQ.zero (RatQ.ofNat (k.val + 1)) := by
-      show (0 : Int) * 1 < ((k.val + 1 : Nat) : Int) * 1
-      rw [Int.zero_mul, Int.mul_one]; exact Int.natCast_pos.mpr (Nat.zero_lt_succ k.val)
     have hinvLe : RatQ.le (pi k) (scInvNatSucc k.val) := by
       have hmul : RatQ.le (RatQ.mul (scInvNatSucc k.val) (RatQ.mul (RatQ.ofNat (k.val + 1)) (pi k)))
                           (RatQ.mul (scInvNatSucc k.val) RatQ.one) :=
@@ -1210,15 +1449,14 @@ theorem prop9d_harmonic_nonincreasing_kl_le_logH {N : Nat} (hN : 0 < N) (L : Log
           (RatQ.eqv_trans (scEqv_mul_congr hcancel (RatQ.eqv_refl (pi k))) (scOne_mul (pi k)))
       exact scLe_of_eqv_right (scLe_of_eqv_left (RatQ.eqv_symm hL) hmul) (scMul_one _)
     exact scLe_of_eqv_right hinvLe (RatQ.eqv_symm hprod)
-  have hsum := scSumFinRatQ_le_sum (fun k =>
-    RatQ.mul_le_mul_of_nonneg_left
+  have hpiSumV : sumFinV C (fun i => C.ofRatQ (pi i)) = C.one := by
+    rw [sumFinV_ofRatQ C pi, C.ofRatQ_congr hpiSum, C.ofRatQ_one]
+  have hsum := sumFinV_le_sum C (fun k =>
+    C.mul_le_mul_of_nonneg_left
       (L.mono (scDivPos_pos (hpi k) (hqPos k)) hHN (hpt k))
-      (RatQ.le_of_lt (hpi k)))
-  have hR : RatQ.eqv (sumFinRatQ (fun k => RatQ.mul (pi k) (L.fn (scHarmonic N) hHN)))
-                     (L.fn (scHarmonic N) hHN) :=
-    RatQ.eqv_trans (scSumFinRatQ_mul_right pi _)
-      (RatQ.eqv_trans (scEqv_mul_congr hpiSum (RatQ.eqv_refl _)) (scOne_mul _))
-  exact scLe_of_eqv_right hsum hR
+      (orc_ofRatQ_nonneg C (RatQ.le_of_lt (hpi k))))
+  rw [sumFinV_mul_right C _ (L.fn (scHarmonic N) hHN), hpiSumV, orc_one_mul] at hsum
+  exact hsum
 
 /-- Theorem 10(b) Poisoned-Count Dominance: if honest counts `b_k ≤ c_k` and total counts `m_c ≤ m_h + r`,
     then `q̂_k(c) ≥ (1 - ε)(b_k + 1) / (m_h + r + N)` on every sample! -/

@@ -32,6 +32,6 @@
   <text x="960" y="164" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">SHA-256 Dual-Arm Replay</text>
   <text x="960" y="180" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Anti-Abort &amp; 8 BugCerts</text>
   <rect x="48" y="214" width="1104" height="72" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
-  <text x="72" y="244" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="700" fill="#0F172A">165 Theorems (32 [], 133 [propext])  |  106 Palomar Pins (5/5 Kernels)  |  8/8 BugCerts + 8/8 neg/</text>
-  <text x="72" y="270" font-family="Consolas, Menlo, monospace" font-size="13" fill="#334155">ConstellationCore v1.8.0 (55 refs, 8/13 pillars, 0 dup)  |  144/144 Exact Fraction Parity (0.0 drift)  |  Dual-TCB Tier-1: 0.6012%</text>
+  <text x="72" y="244" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="700" fill="#0F172A">170 Theorems (33 [], 137 [propext])  |  111 Palomar Pins (5/5 Kernels)  |  8/8 BugCerts + 8/8 neg/</text>
+  <text x="72" y="270" font-family="Consolas, Menlo, monospace" font-size="13" fill="#334155">ConstellationCore v1.8.0 (55 refs, 8/13 pillars, 0 dup)  |  144/144 Exact Fraction Parity (0.0 drift)  |  Dual-TCB Tier-1: 0.5684%</text>
 </svg>

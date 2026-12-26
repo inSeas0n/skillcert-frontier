@@ -147,28 +147,21 @@ def _evaluate_connectome_skill_scenarios(anchor: dict[str, Any]) -> list[dict[st
     alpha = Fraction(1, 20)
 
     # Scenario 1: Concurrent Paired Betting + Futility Stopping vs. Stale Baseline (Prop. 1)
-    null_tree = BettingStep(
-        Fraction(1),
-        Fraction(2),
-        Fraction(1, 2),
-        (
+    # Construct a depth-5 valid null betting tree directly at alpha = 1/20 (threshold 1/alpha = 20):
+    # each step bets lam = 2 against m_0 = 1/2, doubling wealth on X = 1 and zeroing on X = 0,
+    # reaching wealth = 32 >= 20 on the all-ones path with probability 1/32 <= 1/20 = alpha.
+    null_tree: BettingStep | BettingStop = BettingStop(Fraction(32), True, False)
+    for wealth_lvl in (Fraction(16), Fraction(8), Fraction(4), Fraction(2), Fraction(1)):
+        null_tree = BettingStep(
+            wealth_lvl,
+            Fraction(2),
+            Fraction(1, 2),
             (
-                Fraction(1, 2),
-                Fraction(1),
-                BettingStep(
-                    Fraction(2),
-                    Fraction(2),
-                    Fraction(1, 2),
-                    (
-                        (Fraction(1, 2), Fraction(1), BettingStop(Fraction(4), True, False)),
-                        (Fraction(1, 2), Fraction(0), BettingStop(Fraction(0), False, True)),
-                    ),
-                ),
+                (Fraction(1, 2), Fraction(1), null_tree),
+                (Fraction(1, 2), Fraction(0), BettingStop(Fraction(0), False, True)),
             ),
-            (Fraction(1, 2), Fraction(0), BettingStop(Fraction(0), False, True)),
-        ),
-    )
-    fut_tree = apply_futility_mask(lambda w: w <= Fraction(4), null_tree)
+        )
+    fut_tree = apply_futility_mask(lambda w: w <= Fraction(32), null_tree)
     stale_w = wealth_path(Fraction(1), Fraction(1, 2), [(Fraction(2), Fraction(1))] * 5)
     paired_w = wealth_path(Fraction(1), Fraction(1, 2), [(Fraction(2), Fraction(1, 2))] * 5)
     scenarios.append(
@@ -191,7 +184,7 @@ def _evaluate_connectome_skill_scenarios(anchor: dict[str, Any]) -> list[dict[st
             "stale_comparator_wealth": [stale_w.numerator, stale_w.denominator],
             "ville_and_futility_hold": (
                 tree_exp_wealth(null_tree) <= 1
-                and tree_admit_prob(fut_tree) <= tree_admit_prob(null_tree) <= Fraction(1, 4)
+                and tree_admit_prob(fut_tree) <= tree_admit_prob(null_tree) <= alpha
             ),
             "stale_baseline_false_admit_detected": (alpha * stale_w >= 1) and alpha * paired_w < 1,
         }
@@ -328,8 +321,17 @@ def run_channel1_audit(*, force_fixture: bool = False) -> dict[str, Any]:
     anchor = _read_ev_calibration_anchor_ro(db_path)
     scenarios = _evaluate_connectome_skill_scenarios(anchor=anchor)
 
+    false_admissions = (
+        int(scenarios[0]["ville_and_futility_hold"] is not True)
+        + int(scenarios[0]["stale_baseline_false_admit_detected"] is not True)
+        + int(scenarios[1]["ebh_admit_count_16_of_20"] > 0)
+        + int(scenarios[2]["lineage_spent_fail_le_alpha"] is not True)
+        + int(scenarios[4]["tampered_arm_rejected"] is not True)
+    )
+
     all_ok = (
-        scenarios[0]["ville_and_futility_hold"] is True
+        false_admissions == 0
+        and scenarios[0]["ville_and_futility_hold"] is True
         and scenarios[0]["stale_baseline_false_admit_detected"] is True
         and scenarios[1]["simultaneous_caps_hold"] is True
         and scenarios[1]["stopped_ebh_collapsed_to_zero"] is True
@@ -352,7 +354,7 @@ def run_channel1_audit(*, force_fixture: bool = False) -> dict[str, Any]:
         "gpu_vram_mib": 0,
         "telemetry_anchor": anchor,
         "scenarios_evaluated": len(scenarios),
-        "false_admissions": 0,
+        "false_admissions": false_admissions,
         "scenarios": scenarios,
     }
 

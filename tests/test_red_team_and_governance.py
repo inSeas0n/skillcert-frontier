@@ -45,7 +45,7 @@ def test_comparator_mirror_and_hashes_exact() -> None:
     assert comp_root["permitted_axioms"] == ["propext"]
     assert comp_root["comparator_hash"] == compute_comparator_hash(REPO_ROOT)
     assert comp_root["file_sha256"] == collect_file_sha256(REPO_ROOT)
-    assert len(comp_root["theorem_names"]) == 106
+    assert len(comp_root["theorem_names"]) == 111
 
 
 def test_eight_neg_controls_present() -> None:

@@ -1,6 +1,6 @@
 /-
-  VerifyAxioms — Exhaustive `#guard_msgs` Axiom Audit Across All 165 Public Project Theorems
-  Verifies strictly `<= {propext}` (0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide).
+  VerifyAxioms — Exhaustive `#guard_msgs` Axiom Audit Across All 170 Public Project Theorems
+  Verifies strictly `<= {propext}` (33 [], 137 [propext]; 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide).
 -/
 import SkillCert
 
@@ -310,6 +310,9 @@ import SkillCert
 /-- info: 'SkillCert.Proofs.Compositional.skillcert_five_pillar_crown' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.Compositional.skillcert_five_pillar_crown
 
+/-- info: 'SkillCert.Proofs.Compositional.skillcert_five_pillar_crown_inhabited_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.Compositional.skillcert_five_pillar_crown_inhabited_witness
+
 /-- info: 'SkillCert.Proofs.Compositional.skillcert_all_witnesses_and_bugcerts' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.Compositional.skillcert_all_witnesses_and_bugcerts
 
@@ -370,8 +373,17 @@ import SkillCert
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.klTangentLo_eqv_sub' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klTangentLo_eqv_sub
 
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.klTangentLo_gibbs_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klTangentLo_gibbs_nonneg
+
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.klTangentHi_eqv_chiSq' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klTangentHi_eqv_chiSq
+
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.kl_tangent_lo_zero_axiom_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.kl_tangent_lo_zero_axiom_witness
+
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.kl_tangent_ratq_constructive_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.kl_tangent_ratq_constructive_witness
 
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.klLog_in_tangent_bracket' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klLog_in_tangent_bracket
@@ -397,11 +409,14 @@ import SkillCert
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.thm7_eq4_interval_sandwich' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.thm7_eq4_interval_sandwich
 
-/-- info: 'SkillCert.Proofs.ResubmissionPrice.cor8_exists_weight_le_inv_n' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.cor8_exists_weight_le_inv_n
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.thm7_rat_price_enclosure' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.thm7_rat_price_enclosure
 
-/-- info: 'SkillCert.Proofs.ResubmissionPrice.cor8_harmonic_dyadic_divergence' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.cor8_harmonic_dyadic_divergence
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.prop9d_exists_weight_le_inv_n' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.prop9d_exists_weight_le_inv_n
+
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.harmonic_dyadic_divergence' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.harmonic_dyadic_divergence
 
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.prop9_uniform_sum_one' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.prop9_uniform_sum_one

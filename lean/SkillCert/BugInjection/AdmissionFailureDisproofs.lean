@@ -32,7 +32,6 @@ open SkillCert.Spec
 
 structure W1StaleInput where
   m0 : RatQ
-  lam : RatQ
   alpha : RatQ
   pairedScores : List (RatQ × RatQ)
   staleScores : List (RatQ × RatQ)
@@ -51,7 +50,6 @@ def buggyW1Safe (inp : W1StaleInput) : Bool :=
 
 def witnessW1 : W1StaleInput :=
   { m0 := scMkQ 1 2
-    lam := RatQ.ofInt 2
     alpha := scMkQ 1 20
     pairedScores := List.replicate 5 (RatQ.ofInt 2, scMkQ 1 2)
     staleScores := List.replicate 5 (RatQ.ofInt 2, RatQ.one) }
@@ -95,8 +93,6 @@ theorem bug_w2_unspent_resubmission_disproof :
 
 structure W3StoppedEBHInput where
   alpha : RatQ
-  lamBar : RatQ
-  m0 : RatQ
   stoppedEvals : List RatQ
 
 /-- Clean Remark-2-aware gate rejects stopped-at-`1/α` e-BH whenever crossing fraction `≤ 1 / (1 + λ_bar(1-m_0))`,
@@ -111,8 +107,6 @@ def buggyW3Safe (inp : W3StoppedEBHInput) : Bool :=
 
 def witnessW3 : W3StoppedEBHInput :=
   { alpha := scMkQ 1 20
-    lamBar := scMkQ 1 2
-    m0 := scMkQ 1 2
     stoppedEvals := List.replicate 16 (RatQ.ofInt 24) ++ List.replicate 4 RatQ.one }
 
 theorem bug_w3_stopped_ebh_collapse_disproof :

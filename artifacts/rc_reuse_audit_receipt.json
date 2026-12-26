@@ -10,10 +10,10 @@
   "pin_sha256": "6c03d106dc17f9a59e4173aea73acaeedc53fd0a3c4b6d0042de9156b7b7d0b9",
   "actual_vendor_sha256": "6c03d106dc17f9a59e4173aea73acaeedc53fd0a3c4b6d0042de9156b7b7d0b9",
   "vendored_rel": "lean/Vendor/ConstellationCoreSingle.lean",
-  "latest_core_version": "1.9.0",
+  "latest_core_version": "2.0.0",
   "matches_latest_core": false,
   "project_lean_files": 17,
-  "project_decls_scanned": 273,
+  "project_decls_scanned": 300,
   "vendor_imports_count": 14,
   "total_canon_refs": 55,
   "pillars_used": {

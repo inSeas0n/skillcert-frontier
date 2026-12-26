@@ -323,6 +323,21 @@ def verify_credential_check(
     )
 
 
+def commit_and_abort_indices(
+    init_elond: int, init_lineage: int, *, refund_on_abort: bool
+) -> tuple[int, int]:
+    """Deterministic commit-then-abort index transition mirroring Lean `w7CleanStep`/`w7BuggyStep`.
+
+    Commitment consumes both `(elond_index, lineage_attempt)` by +1; clean abort preserves
+    consumed indices, whereas the buggy abort-refund path rolls both counters back by 1.
+    """
+    elond_after_commit = init_elond + 1
+    lineage_after_commit = init_lineage + 1
+    if refund_on_abort:
+        return (elond_after_commit - 1, lineage_after_commit - 1)
+    return (elond_after_commit, lineage_after_commit)
+
+
 def evaluate_bugcert_slots() -> list[dict[str, object]]:
     """Evaluate all 8 BugCert clean-vs-buggy witnesses W1..W8 in exact `Fraction`."""
     # W1: stale baseline
@@ -364,14 +379,31 @@ def evaluate_bugcert_slots() -> list[dict[str, object]]:
     )
     w5_buggy = Fraction(1, 20) * sum(w5_sched, Fraction(0)) <= Fraction(1, 20)
 
-    # W6: post-reveal commit cheat b1=35 >= b2=30
-    w6_viol = True and (30 <= 35)
-    w6_clean = (not w6_viol) if (10 < 35 and 35 < 30 and 30 < 40) else True
-    w6_buggy = not w6_viol
+    # W6: post-beacon commit cheat b1=35 >= b2=30 verified through `verify_credential_check`
+    sk, sec, slt, th, bcn, a0, a1 = [1], [2], [3], [4], [5], [6], [7]
+    digests = (
+        sha256_hex(sk),
+        sha256_hex(sec + slt + th),
+        sha256_hex(sec + bcn),
+        sha256_hex(a0),
+        sha256_hex(a1),
+    )
+    w6_clean_accepts_valid = verify_credential_check(
+        [10, 20, 30, 40], sk, sec, slt, th, bcn, a0, a1, *digests
+    )
+    w6_rejects_post_beacon = not verify_credential_check(
+        [10, 35, 30, 40], sk, sec, slt, th, bcn, a0, a1, *digests
+    )
+    w6_clean = w6_clean_accepts_valid and w6_rejects_post_beacon
+    w6_buggy = verify_credential_check(
+        [10, 35, 30, 40], sk, sec, slt, th, bcn, a0, a1, *digests
+    )
 
-    # W7: abort-without-index-consumption cheat
-    w7_clean = (5 + 1 <= 5 + 1) and (2 + 1 <= 2 + 1)
-    w7_buggy = (5 + 1 <= 5) and (2 + 1 <= 2)
+    # W7: abort-without-index-consumption cheat via `commit_and_abort_indices`
+    e_clean, l_clean = commit_and_abort_indices(5, 2, refund_on_abort=False)
+    e_buggy, l_buggy = commit_and_abort_indices(5, 2, refund_on_abort=True)
+    w7_clean = (e_clean >= 6) and (l_clean >= 3)
+    w7_buggy = (e_buggy >= 6) and (l_buggy >= 3)
 
     # W8: non-predictable e-LOND peeking
     w8_dep = deployed_level(Fraction(1, 20), Fraction(1, 10), Fraction(1, 10), 0)

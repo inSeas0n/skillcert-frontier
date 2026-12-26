@@ -1,20 +1,20 @@
 # SkillCert-Frontier — Pure-Init Lean 4.37.0 Skill Registry Admission (`arXiv:2611.40028`)
-> Formal 5-pillar anytime-valid paired betting & Ville inequality (Prop. 1), Remark 2 stopped e-BH collapse (80%/73%/67%/50%), lineage alpha-spending & online e-LOND (Props. 3, 5), constructive RatInterval log/KL/Gibbs & Thm. 7/Cor. 8/Prop. 9/Thm. 10/Thm. 11 price of resubmission-proofness + learned schedule + level-tuned grid, commit-reveal SHA-256 credentials (`Protocol.TransSys` + `CryptoPrim`), and 8/8 `BugCert` disproofs (`W1-W8`) for Chettupalli & Dingari (`arXiv:2611.40028`), consuming `ConstellationCore v1.8.0` across 8/13 pillars (55 canon refs, 0 duplicates).
+> Organizes R1-R4 and Sec. 5 of Chettupalli & Dingari (`arXiv:2611.40028`) into 5 pillars: paired betting & Ville (Prop. 1), Remark 2 stopped e-BH collapse (80%/73%/67%/50%), lineage spending & e-LOND (Props. 3, 5), carrier-free RatInterval log/KL + satisfiable `OrderedRealCarrier`/`LogLaw` Gibbs, Thm. 7(a)-(b), Prop. 9, Thm. 10(a)-(b), Thm. 11(a)-(b) & Oresme divergence, commit-reveal SHA-256 (`Protocol.TransSys` + `CryptoPrim`), carrier-free crown + inhabitation witness, and 8/8 `BugCert` (`W1-W8`), consuming `ConstellationCore v1.8.0` across 8/13 pillars (55 refs, 0 dup).
 > Author: Jordan D. Endres (Madison, WI; ORCID 0009-0007-1081-324X; https://jordanendres.com). AI: Gemini 4 Neon (XHigh). Independent research; unaffiliated with paper authors, Google/DeepMind/Alphabet, or Springer Nature.
 > Canon: ConstellationCore v1.8.0 (10.5281/zenodo.25642332 | Concept 25448872)
 
 ## Verified Metrics (0 B GPU)
-- Lean 4.37.0 (`lean/`): 18 positive modules (17 owned + vendored canon, 65/65 jobs, 0 Mathlib, 0 sorry, 0 native_decide)
-- Theorems: 165 project-owned public theorems (32 `[]`, 133 `[propext]`, 0 Classical.choice, 0 Quot.sound)
-- Palomar `lean/Challenge.lean`: 28 `example`s, 106 `#guard_msgs` pins (32 `[]`, 74 `[propext]`), 5/5 kernels
+- Lean 4.37.0 (`lean/`): 19 positive modules (18 owned + 1 vendor) + 8 `neg/` = 27 `.lean` files (65/65 jobs, 0 Mathlib, 0 sorry)
+- Theorems: 170 project-owned public theorems (33 `[]`, 137 `[propext]`, 0 Classical.choice, 0 Quot.sound)
+- Palomar `lean/Challenge.lean`: 30 `example`s, 111 `#guard_msgs` pins (33 `[]`, 78 `[propext]`), 5/5 kernels
 - Adversarial: 8/8 `BugCert` disproofs (`W1-W8`, 0 axioms) + 8/8 lowercase `lean/neg/neg_01..08.lean` refutations (`rc = 1`)
 - Golden parity: 144/144 vectors vs stdlib `Fraction` + `hashlib.sha256` (369 scalar checks, `r = 1.0`, `0.0` drift)
-- Dual TCB: Tier-1 39 / 6,487 owned LOC (`0.6012% <= 1.50%`; + 5,169 vendor = 11,656 full, `0.3346%`; 0-LOC delta vs `rc trust-audit boundary`)
-- Quality: `PIN_VERIFIED` reuse audit; 0-vacuity mutant audit; 20/20 `trust_audit` self-tests; 14/14 pytest; 0 `ruff`/`ty`; Channel-1 RO audit PASS (5/5)
+- Dual TCB: Tier-1 39 / 6,861 owned LOC (`0.5684% <= 1.50%`; + 5,169 vendor = 12,030 full, `0.3242%`; 0-LOC delta vs `rc trust-audit boundary`)
+- Quality: `PIN_VERIFIED` reuse audit; 0-vacuity mutant audit; 20/20 `trust_audit` self-tests; 14/14 pytest; 0 `ruff`/`ty`; Channel-1 RO audit PASS (5/5, 0 false admissions)
 
 ## Key Files
-- `lean/Challenge.lean` & `lean/SkillCert/Spec/SecuritySpec.lean`: 106 Palomar pins & 39-LOC Tier-1 spec
-- `lean/SkillCert/Proofs/ResubmissionPrice.lean`: Gibbs, Thm. 7, Cor. 8, Prop. 9, Thm. 10 & Thm. 11
+- `lean/Challenge.lean` & `lean/SkillCert/Spec/SecuritySpec.lean`: 111 Palomar pins & 39-LOC Tier-1 spec
+- `lean/SkillCert/Proofs/ResubmissionPrice.lean`: Gibbs, Thm. 7, Prop. 9, Thm. 10, Thm. 11 & Oresme divergence
 - `lean/SkillCert/BugInjection/AdmissionFailureDisproofs.lean`: 8/8 `BugCert` disproofs (`W1-W8`)
 - `python/skill_cert.py` & `comparator/verify_parity.py`: Exact rational engine & 144/144 parity verifier
 - `paper/skillcert_frontier.md`, `docs/REPORT.md`, `docs/TRUSTED_BASE.md`, `comparator.json`, `formalization.yaml`

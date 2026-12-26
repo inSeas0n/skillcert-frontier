@@ -15,14 +15,17 @@ open ConstellationCore.RatQ
 open ConstellationCore.LinAlg
 open ConstellationCore.RatInterval
 
-/-- Paired-arm score transform `X = (D + 1) / 2 ∈ [0, 1]` and null mean `m_0 = (1 + δ) / 2 ∈ (0, 1)` (Sec. 4.2). -/
+/-- Paired-arm score transform `X = (D + 1) / 2 ∈ [0, 1]` and null mean `m_0 = (1 + δ) / 2 ∈ (0, 1)`
+    (Sec. 4.2; `δ ∈ (-1, 1)` generalizes Eq. (2)'s `δ ≥ 0`). -/
 def PairedScoreSpec (d x delta m0 : RatQ) : Prop :=
   RatQ.eqv x (RatQ.half (RatQ.add d RatQ.one)) ∧
   RatQ.eqv m0 (RatQ.half (RatQ.add RatQ.one delta)) ∧
   RatQ.le RatQ.zero x ∧ RatQ.le x RatQ.one ∧
   RatQ.lt RatQ.zero m0 ∧ RatQ.lt m0 RatQ.one
 
-/-- Admissible betting fraction `0 ≤ λ ≤ 1 / m_0` ensuring nonnegative wealth factor (Prop. 1). -/
+/-- Admissible one-sided betting fraction `0 ≤ λ ≤ 1 / m_0` for composite null
+    `H_0: E[X_i | F_{i-1}] ≤ m_0` (Prop. 1), specializing Waudby-Smith & Ramdas (2024)'s
+    two-sided betting interval `(-1 / (1 - m_0), 1 / m_0)` to nonnegative wealth factors. -/
 def AdmissibleBetSpec (lam m0 : RatQ) : Prop :=
   RatQ.le RatQ.zero lam ∧ RatQ.le (RatQ.mul lam m0) RatQ.one
 

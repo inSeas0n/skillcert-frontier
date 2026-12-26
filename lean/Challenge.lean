@@ -2,9 +2,9 @@
   Challenge — Palomar Mirror of Headline 5-Pillar Anytime-Valid, Resubmission-Proof & Verifiable
   Skill Registry Admission Theorems, Remark 2 e-BH Collapse & 8 Constructive BugCert Disproofs
   (Chettupalli & Dingari, arXiv:2611.40028).
-  Restates 28 anonymous headline examples and pins all 106 domain theorems via
+  Restates 30 anonymous headline examples and pins all 111 domain theorems via
   `#guard_msgs (whitespace := lax) in #print axioms` confirming strictly <= {propext}
-  (32 zero-axiom [], 74 [propext]; 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide).
+  (33 zero-axiom [], 78 [propext]; 0 Classical.choice, 0 Quot.sound, 0 sorryAx, 0 native_decide).
 -/
 import SkillCert
 
@@ -133,12 +133,20 @@ example (alpha gammaT : RatQ) (prefixHist future1 future2 : List Bool) :
     predictableElondLevel alpha gammaT prefixHist.length (prefixHist ++ future2) :=
   elond_predictable_level_invariant_to_future alpha gammaT prefixHist future1 future2
 
-/-! ### Pillar 4: Information-Theoretic Price of Resubmission-Proofness (Thm. 7, Cor. 8, Prop. 9, Thms. 10–11) -/
+/-! ### Pillar 4: Information-Theoretic Price of Resubmission-Proofness (Thm. 7, Prop. 9, Thms. 10–11) -/
 
-example {n : Nat} (L : LogLaw) (pi q : Fin n → RatQ)
+example {n : Nat} (pi q : Fin n → RatQ) :
+    GibbsKLNonnegSpec pi q (klTangentLo pi q) :=
+  klTangentLo_gibbs_nonneg pi q
+
+example {V : Type} {n : Nat} (C : OrderedRealCarrier V) (L : LogLaw V C) (pi q : Fin n → RatQ)
     (hpi : ∀ i, RatQ.lt RatQ.zero (pi i)) (hq : ∀ i, RatQ.lt RatQ.zero (q i)) :
-    GibbsKLNonnegSpec pi q (klLog L pi q hpi hq) :=
-  gibbs_kl_nonneg L pi q hpi hq
+    (∀ i : Fin n, RatQ.le RatQ.zero (pi i)) ∧
+    RatQ.eqv (sumFinRatQ pi) RatQ.one ∧
+    (∀ i : Fin n, RatQ.lt RatQ.zero (q i)) ∧
+    RatQ.le (sumFinRatQ q) RatQ.one →
+    C.le C.zero (klLog C L pi q hpi hq) :=
+  gibbs_kl_nonneg C L pi q hpi hq
 
 example (N : Nat) (hN : 0 < N) :
     RatQ.eqv (sumFinRatQ (uniformSched N hN)) RatQ.one :=
@@ -198,7 +206,43 @@ example :
 example (tier1 owned vendor : Nat) : AntiGoodhartDualTcbSpec tier1 owned vendor :=
   anti_goodhart_dual_tcb_dominance tier1 owned vendor
 
-/-! ### Palomar `#guard_msgs` Axiom Ceiling Pins (106 Domain Theorems, strictly <= {propext}) -/
+example :
+    let hN : 0 < 2 := by decide
+    let alpha := scMkQ 1 20
+    let eps := scMkQ 1 10
+    let gammaT := scMkQ 1 5
+    let m0 := scMkQ 1 2
+    let Lval := RatQ.ofInt 5
+    let lBar := RatQ.ofInt 3
+    let logInvM0 := scMkQ 7 10
+    let counts : Fin 2 → Nat := fun i => if i.val = 0 then 3 else 1
+    let pi : Fin 2 → RatQ := fun _ => scMkQ 1 2
+    let t : BettingTree := BettingTree.stop RatQ.one false false
+    let qHat := learnedSched 2 hN eps counts
+    let kAttempt : Fin 2 := ⟨0, by decide⟩
+    let dep := deployedLevel alpha gammaT (qHat kAttempt) 0
+    have hLPos : RatQ.lt RatQ.zero Lval := by decide
+    have hm0Pos : RatQ.lt RatQ.zero m0 := by decide
+    have hM0Nonneg : RatQ.le RatQ.zero logInvM0 := by decide
+    have heps0 : RatQ.lt RatQ.zero eps := by decide
+    have heps1 : RatQ.le eps RatQ.one := by decide
+    have hqPos : ∀ i : Fin 2, RatQ.lt RatQ.zero (qHat i) := fun i =>
+      RatQ.lt_of_lt_of_le
+        (thm10_learned_sched_ge_floor hN heps0 heps1 counts i).1
+        (thm10_learned_sched_ge_floor hN heps0 heps1 counts i).2
+    VilleAdmitBoundSpec alpha (treeAdmitProb (applyFutilityMask (fun _ => false) t)) ∧
+    DeployedLevelCapSpec (elondLevel alpha gammaT 0) (lineageLevel alpha (qHat kAttempt)) dep ∧
+    LineageSpendingSpec alpha qHat ∧
+    AdmissibleBetSpec (gridLam Lval m0 hLPos hm0Pos 0) m0 ∧
+    (RatQ.le RatQ.zero (klTangentLo pi qHat) ∧
+      RatQ.le (klTangentLo pi qHat) (klTangentHi pi qHat hqPos) ∧
+      ResubmissionPriceSpec lBar (thm7PriceQInterval lBar logInvM0 hM0Nonneg)) ∧
+    (∀ s : RegistryState,
+      Reachable (registryTransSys 10 0 0 0 [0x61] [0x62] [0x63] [0x64] [0x65] [0x66] [0x67]) s →
+      CommitRevealSafetyInv 10 0 0 [0x61] [0x62] [0x63] [0x64] [0x65] [0x66] [0x67] s) :=
+  skillcert_five_pillar_crown_inhabited_witness
+
+/-! ### Palomar `#guard_msgs` Axiom Ceiling Pins (111 Domain Theorems, strictly <= {propext}) -/
 
 /-- info: 'SkillCert.BugInjection.bug_w1_stale_baseline_disproof' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.BugInjection.bug_w1_stale_baseline_disproof
@@ -329,6 +373,9 @@ example (tier1 owned vendor : Nat) : AntiGoodhartDualTcbSpec tier1 owned vendor 
 /-- info: 'SkillCert.Proofs.Compositional.skillcert_five_pillar_crown' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.Compositional.skillcert_five_pillar_crown
 
+/-- info: 'SkillCert.Proofs.Compositional.skillcert_five_pillar_crown_inhabited_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.Compositional.skillcert_five_pillar_crown_inhabited_witness
+
 /-- info: 'SkillCert.Proofs.Compositional.skillcert_all_witnesses_and_bugcerts' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.Compositional.skillcert_all_witnesses_and_bugcerts
 
@@ -389,8 +436,17 @@ example (tier1 owned vendor : Nat) : AntiGoodhartDualTcbSpec tier1 owned vendor 
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.klTangentLo_eqv_sub' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klTangentLo_eqv_sub
 
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.klTangentLo_gibbs_nonneg' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klTangentLo_gibbs_nonneg
+
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.klTangentHi_eqv_chiSq' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klTangentHi_eqv_chiSq
+
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.kl_tangent_lo_zero_axiom_witness' does not depend on any axioms -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.kl_tangent_lo_zero_axiom_witness
+
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.kl_tangent_ratq_constructive_witness' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.kl_tangent_ratq_constructive_witness
 
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.klLog_in_tangent_bracket' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.klLog_in_tangent_bracket
@@ -416,11 +472,14 @@ example (tier1 owned vendor : Nat) : AntiGoodhartDualTcbSpec tier1 owned vendor 
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.thm7_eq4_interval_sandwich' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.thm7_eq4_interval_sandwich
 
-/-- info: 'SkillCert.Proofs.ResubmissionPrice.cor8_exists_weight_le_inv_n' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.cor8_exists_weight_le_inv_n
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.thm7_rat_price_enclosure' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.thm7_rat_price_enclosure
 
-/-- info: 'SkillCert.Proofs.ResubmissionPrice.cor8_harmonic_dyadic_divergence' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.cor8_harmonic_dyadic_divergence
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.prop9d_exists_weight_le_inv_n' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.prop9d_exists_weight_le_inv_n
+
+/-- info: 'SkillCert.Proofs.ResubmissionPrice.harmonic_dyadic_divergence' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.harmonic_dyadic_divergence
 
 /-- info: 'SkillCert.Proofs.ResubmissionPrice.prop9_uniform_sum_one' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in #print axioms SkillCert.Proofs.ResubmissionPrice.prop9_uniform_sum_one
