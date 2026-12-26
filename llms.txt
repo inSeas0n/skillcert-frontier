@@ -1,4 +1,5 @@
 # SkillCert-Frontier — Pure-Init Lean 4.37.0 Skill Registry Admission (`arXiv:2611.40028`)
+> DOI (`v1.0.0`): 10.5281/zenodo.25647805 (Concept 25647804)
 > Organizes R1-R4 and Sec. 5 of Chettupalli & Dingari (`arXiv:2611.40028`) into 5 pillars: paired betting & Ville (Prop. 1), Remark 2 stopped e-BH collapse (80%/73%/67%/50%), lineage spending & e-LOND (Props. 3, 5), carrier-free RatInterval log/KL + satisfiable `OrderedRealCarrier`/`LogLaw` Gibbs, Thm. 7(a)-(b), Prop. 9, Thm. 10(a)-(b), Thm. 11(a)-(b) & Oresme divergence, commit-reveal SHA-256 (`Protocol.TransSys` + `CryptoPrim`), carrier-free crown + inhabitation witness, and 8/8 `BugCert` (`W1-W8`), consuming `ConstellationCore v1.8.0` across 8/13 pillars (55 refs, 0 dup).
 > Author: Jordan D. Endres (Madison, WI; ORCID 0009-0007-1081-324X; https://jordanendres.com). AI: Gemini 4 Neon (XHigh). Independent research; unaffiliated with paper authors, Google/DeepMind/Alphabet, or Springer Nature.
 > Canon: ConstellationCore v1.8.0 (10.5281/zenodo.25642332 | Concept 25448872)

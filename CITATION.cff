@@ -4,6 +4,14 @@ type: software
 title: "SkillCert-Frontier: Pure-Init Lean 4.37.0 Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries (arXiv:2611.40028)"
 version: "1.0.0"
 date-released: "2026-12-26"
+doi: "10.5281/zenodo.25647805"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25647805"
+    description: "Zenodo archival DOI for v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25647804"
+    description: "Zenodo concept DOI representing all versions (latest release)"
 license:
   - "MIT"
   - "CC0-1.0"
