@@ -1,0 +1,20 @@
+[project]
+name = "skillcert-frontier"
+version = "1.0.0"
+description = "Pure-Init Lean 4.37.0 formal verification and exact rational Python suite for Chettupalli & Dingari (arXiv:2611.40028), Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Jordan D. Endres", email = "jdendres93@gmail.com" }]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"

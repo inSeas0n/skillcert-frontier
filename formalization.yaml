@@ -1,0 +1,190 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "SkillCert-Frontier: Pure-Init Lean 4.37.0 Anytime-Valid, Resubmission-Proof & Verifiable Skill Registry Admission (arXiv:2611.40028)"
+  description: >-
+    Pure Init-only Lean 4 (v4.37.0, 0 Mathlib, 0 sorry, 0 native_decide, 0 Classical.choice,
+    0 Quot.sound, axioms <= {propext}) formal verification and stdlib-only exact rational Python
+    verification suite for Sai Praveen Chettupalli & Narahara C. Dingari (arXiv:2611.40028,
+    2026-11-29), "Certifying That an Agent Skill Helps: Anytime-Valid, Resubmission-Proof and
+    Verifiable Admission for Skill Registries". Consumes verbatim vendored `ConstellationCore
+    v1.8.0` across 8/13 pillars (`RatQ`, `LinAlg`, `CertComb`, `Protocol`, `CryptoPrim`,
+    `WireJson`, `BugCert`, `RatInterval`; 55 canon refs, 0 duplicate candidates) to certify a
+    five-pillar formalization: paired-arm betting wealth, finite-horizon discrete Ville inequality,
+    futility monotonicity, and stale-baseline counterexample (Prop. 1); Remark 2 stopped e-BH
+    collapse with exact delta=0 thresholds (80% PrPl c=1/2, 73% PrPl c=3/4, 67% aGRAPA c=1/2,
+    50% universal); lineage alpha-spending union bound, 20-retry blowup tightness, and online
+    e-LOND simultaneous caps & predictability invariance (Props. 3, 5, Sec. 4.3); constructive
+    RatInterval log/KL brackets, Gibbs' inequality, Theorem 7 price of resubmission-proofness,
+    Corollary 8 harmonic divergence, Proposition 9 uniform & harmonic minimax schedules plus
+    redundancy-capacity, Theorem 10 learned Laplace-smoothed schedule under adversarial counts,
+    and Theorem 11 level-tuned geometric grid & mixture supermartingale preservation; and
+    commit-reveal dual-arm SHA-256 credential verification with Protocol.TransSys anti-abort
+    index consumption (Sec. 4.1, 4.4, Alg. 1), paired with 8/8 constructive BugCert disproofs
+    (W1-W8) and 8/8 lowercase failing negative controls (`lean/neg/neg_01..08.lean`). Proves
+    165 audited project-owned public theorems (32 zero-axiom `[]`, 133 `[propext]`), restates
+    28 anonymous headline examples with 106 `#guard_msgs` axiom pins (`32 []`, `74 [propext]`)
+    in `lean/Challenge.lean`, verifies 144/144 Lean-emitted exact rational + SHA-256 golden
+    vectors (`369` scalar checks, `r = 1.0`, `0.0` drift, `PASS_EXACT_PARITY`), enforces
+    Anti-Goodhart Dual-TCB Tier-1 at 0.6012% (`39 / 6,487` project-owned LOC ex-vendor; 0-LOC
+    delta vs `rc trust-audit boundary`), and passes a strictly read-only Channel-1 Connectome
+    audit (`?mode=ro`, `5` scenarios, `0` writes, `0 B` GPU).
+  authors:
+    - "Jordan D. Endres"
+  responsible_maintainers:
+    - "Jordan D. Endres"
+  license: "MIT AND CC0-1.0 AND CC-BY-4.0"
+
+classification:
+  arxiv:
+    - "cs.AI"
+    - "stat.ME"
+    - "cs.LG"
+    - "cs.LO"
+  msc2020:
+    - "62L10"
+    - "62J15"
+    - "68V15"
+    - "94A17"
+
+sources:
+  - title: "Certifying That an Agent Skill Helps: Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries"
+    authors:
+      - "Sai Praveen Chettupalli"
+      - "Narahara C. Dingari"
+    id: "https://arxiv.org/abs/2611.40028"
+    type: "preprint"
+    location: "Sections 3-5, Propositions 1, 3, 5, 6, 9, Remark 2, Theorems 7, 10, 11, Corollary 8, Appendices D-G"
+    relationship: "formalizes"
+    license: "arXiv"
+    author_endorsement: "none"
+    note: "Primary reference: anytime-valid paired betting, stopped e-BH impossibility, lineage alpha-spending & online e-LOND, information-theoretic price of resubmission-proofness, learned Laplace schedules, level-tuned geometric grid mixtures, and commit-reveal dual-arm credentials formalized in Pure-Init Lean 4.37.0 (165 project-owned public theorems) and verified 1:1 across 144 exact rational & SHA-256 golden vectors."
+  - title: "ConstellationCore v1.8.0: 13-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, WireJson, BugCert, RatInterval)"
+    authors:
+      - "Jordan D. Endres"
+    id: "https://doi.org/10.5281/zenodo.25642332"
+    type: "software"
+    location: "dist/ConstellationCoreSingle.lean (vendored verbatim at lean/Vendor/ConstellationCoreSingle.lean; Concept DOI 10.5281/zenodo.25448872)"
+    relationship: "builds-on"
+    license: "MIT"
+    author_endorsement: "none"
+    note: "Verbatim unmodified shared canon (285,720 B, 6,392 raw lines / 5,169 stripped code LOC, commit 7b8061c59080f0f9c4462c2e8bae4921bff12d76, SHA-256 6c03d106dc17f9a59e4173aea73acaeedc53fd0a3c4b6d0042de9156b7b7d0b9), excluded from project-owned Tier-1 TCB denominator."
+
+related_formalizations:
+  - id: "https://doi.org/10.5281/zenodo.25448872"
+    relationship: "builds-on"
+    note: >-
+      Consumes ConstellationCore v1.8.0 across 8/13 pillars (RatQ, LinAlg, CertComb, Protocol,
+      CryptoPrim, WireJson, BugCert, RatInterval; 55 canon refs, 0 duplicate candidates).
+  - id: "https://github.com/pmhayden/passive-quantum-memory"
+    relationship: "other"
+    note: >-
+      Structural alignment with the Palomar minimal-import Challenge.lean, formalization.yaml
+      (v0.4), and comparator.json multi-kernel replay convention.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini 4 Neon (XHigh)"
+      framework: "Antigravity"
+      tool_setup: >-
+        Pure-Init Lean 4.37.0 Lake build (`lake_dir = "lean"`), `#guard_msgs` exact axiom pinning,
+        8/8 constructive `BugCert` disproofs + 8/8 lowercase failing negative controls
+        (`lean/neg/neg_01..08.lean`), executable Lean-to-Python exact `fractions.Fraction` +
+        `hashlib.sha256` golden-vector parity (144 vectors, 369 scalar checks), and strictly
+        read-only Channel-1 Connectome audit (`?mode=ro`)
+      cost:
+        hardware: "CPU-only Lean 4.37.0 + Python 3 verification (0 B GPU)"
+  notes: >-
+    Research direction, specification architecture, and verification gates were directed and
+    reviewed by Jordan D. Endres (ORCID 0009-0007-1081-324X) with AI assistance from Gemini 4 Neon
+    (XHigh); all Lean 4.37.0 proofs, axiom pins, negative controls, exact rational oracle parity
+    checks, and read-only audits were independently machine-checked. Independent personal research
+    by Jordan D. Endres; not affiliated with, endorsed by, or sponsored by Sai Praveen Chettupalli,
+    Narahara C. Dingari, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature
+    Portfolio.
+
+status:
+  scope: >-
+    Covers 18 positive Pure-Init Lean 4.37.0 modules under `lean/` (`lake_dir = "lean"`: 17
+    project-owned modules + 1 verbatim vendored `ConstellationCoreSingle.lean` v1.8.0; 65/65 Lake
+    jobs, 0 `sorry`, 0 Mathlib), 8 lowercase failing negative controls (`lean/neg/neg_01..08.lean`),
+    144 Lean-emitted exact rational & SHA-256 golden vectors (`369` scalar checks, `r = 1.0`),
+    stdlib Python `python/skill_cert.py` + `comparator/verify_parity.py`,
+    `scripts/channel1_connectome_audit.py`, and 14 pytest verification & governance tests.
+    `lean/VerifyAxioms.lean` audits all 165 project-owned public theorems (32 `[]`, 133 `[propext]`,
+    0 `Classical.choice`, 0 `Quot.sound`). `lean/Challenge.lean` restates 28 anonymous headline
+    examples and axiom-pins 106 domain theorems (32 `[]`, 74 `[propext]`).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+  challenge_file: "lean/Challenge.lean"
+  verification_command: "python scripts/verify_all.py --strict"
+  main_results:
+    - declaration: "SkillCert.Proofs.BettingMartingale.prop1_optional_stopping_exp_le_root"
+      file: "lean/SkillCert/Proofs/BettingMartingale.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.BettingMartingale.prop1_ville_unit_wealth"
+      file: "lean/SkillCert/Proofs/BettingMartingale.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.BettingMartingale.prop1_futility_preserves_ville"
+      file: "lean/SkillCert/Proofs/BettingMartingale.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.BettingMartingale.stale_baseline_breaks_supermartingale"
+      file: "lean/SkillCert/Proofs/BettingMartingale.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.StoppedEBH.remark2_stopped_wealth_strict_ceiling"
+      file: "lean/SkillCert/Proofs/StoppedEBH.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.StoppedEBH.remark2_stopped_ebh_collapse"
+      file: "lean/SkillCert/Proofs/StoppedEBH.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.StoppedEBH.remark2_ebh_admits_zero_when_crossings_le_bound"
+      file: "lean/SkillCert/Proofs/StoppedEBH.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.LineageELond.prop5a_lineage_union_bound"
+      file: "lean/SkillCert/Proofs/LineageELond.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.LineageELond.prop3_deployed_level_both_caps"
+      file: "lean/SkillCert/Proofs/LineageELond.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.LineageELond.elond_fdr_sum_bound"
+      file: "lean/SkillCert/Proofs/LineageELond.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.LineageELond.elond_predictable_level_invariant_to_future"
+      file: "lean/SkillCert/Proofs/LineageELond.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.gibbs_kl_nonneg"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.thm7_eq4_interval_sandwich"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.prop9d_harmonic_nonincreasing_kl_le_logH"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.thm10a_adversarial_counts_lineage_valid"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.thm11_gridLam_strictly_admissible"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.ResubmissionPrice.thm11a_mixture_preserves_supermartingale"
+      file: "lean/SkillCert/Proofs/ResubmissionPrice.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.CommitReveal.commit_reveal_invariant_reachable"
+      file: "lean/SkillCert/Proofs/CommitReveal.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.CommitReveal.abort_preserves_consumed_indices"
+      file: "lean/SkillCert/Proofs/CommitReveal.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.BugInjection.bugcert_all_eight_slots_pass"
+      file: "lean/SkillCert/BugInjection/AdmissionFailureDisproofs.lean"
+      sorry_count: 0
+    - declaration: "SkillCert.Proofs.Compositional.skillcert_five_pillar_crown"
+      file: "lean/SkillCert/Proofs/Compositional.lean"
+      sorry_count: 0

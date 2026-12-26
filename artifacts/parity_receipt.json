@@ -1,0 +1,31 @@
+{
+  "schema_version": "skillcert.parity_receipt.v1",
+  "ok": true,
+  "verdict": "PASS_EXACT_PARITY",
+  "total_vectors": 144,
+  "matched_vectors": 144,
+  "scalar_checks": 369,
+  "max_abs_drift": 0.0,
+  "pearson_r": 1.0,
+  "by_category": {
+    "betting_score_transform": 8,
+    "betting_factor": 8,
+    "betting_path": 8,
+    "betting_tree_ville": 4,
+    "stopped_ebh_threshold": 14,
+    "stopped_ebh_admit": 10,
+    "lineage_elond_level": 10,
+    "lineage_resub_blowup": 8,
+    "lineage_schedule": 6,
+    "elond_predictable": 4,
+    "rat_log_interval": 10,
+    "gibbs_kl_bracket": 6,
+    "harmonic_schedule": 6,
+    "learned_schedule": 6,
+    "level_tuned_grid": 8,
+    "crypto_sha256": 8,
+    "commit_reveal_verify": 12,
+    "bugcert_separation": 8
+  },
+  "mismatches": []
+}

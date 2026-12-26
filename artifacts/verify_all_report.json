@@ -1,0 +1,140 @@
+{
+  "schema_version": "skillcert.verify_all.v1",
+  "ok": true,
+  "verdict": "PASS_ALL_VERIFIED",
+  "gpu_vram_mib": 0,
+  "lean": {
+    "ok": true,
+    "lake_build_rc": 0,
+    "verify_axioms_rc": 0,
+    "challenge_rc": 0,
+    "emit_stdout_matches_disk": true,
+    "verify_axioms_pins": {
+      "zero_axiom": 32,
+      "propext_only": 133,
+      "total": 165
+    },
+    "challenge_pins": {
+      "examples": 28,
+      "zero_axiom": 32,
+      "propext_only": 74,
+      "total": 106
+    },
+    "neg_controls_total": 8,
+    "neg_controls_genuine_refuted": 8,
+    "neg_controls": [
+      {
+        "file": "neg_01_stale_baseline_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_02_unspent_resubmission_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_03_stopped_ebh_admits_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_04_inadmissible_bet_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_05_overspent_schedule_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_06_post_reveal_commit_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_07_abort_reset_index_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      },
+      {
+        "file": "neg_08_nonpredictable_elond_peek_claimed_safe.lean",
+        "rc": 1,
+        "genuine_refutation": true
+      }
+    ]
+  },
+  "golden_parity": {
+    "schema_version": "skillcert.parity_receipt.v1",
+    "ok": true,
+    "verdict": "PASS_EXACT_PARITY",
+    "total_vectors": 144,
+    "matched_vectors": 144,
+    "scalar_checks": 369,
+    "max_abs_drift": 0.0,
+    "pearson_r": 1.0,
+    "by_category": {
+      "betting_score_transform": 8,
+      "betting_factor": 8,
+      "betting_path": 8,
+      "betting_tree_ville": 4,
+      "stopped_ebh_threshold": 14,
+      "stopped_ebh_admit": 10,
+      "lineage_elond_level": 10,
+      "lineage_resub_blowup": 8,
+      "lineage_schedule": 6,
+      "elond_predictable": 4,
+      "rat_log_interval": 10,
+      "gibbs_kl_bracket": 6,
+      "harmonic_schedule": 6,
+      "learned_schedule": 6,
+      "level_tuned_grid": 8,
+      "crypto_sha256": 8,
+      "commit_reveal_verify": 12,
+      "bugcert_separation": 8
+    },
+    "mismatches": []
+  },
+  "dual_tcb": {
+    "ok": true,
+    "anti_goodhart_vendor_excluded": true,
+    "strata_4_project_owned": {
+      "tier1_spec_loc": 39,
+      "tier2_model_loc": 400,
+      "disjoint_proof_lean_loc": 4078,
+      "safe_host_python_loc": 1970,
+      "total_project_owned_loc": 6487,
+      "tier1_ratio": 0.006012,
+      "tier1_percent": 0.6012
+    },
+    "stratum_5_vendored_canon": {
+      "vendored_canon_loc": 5169,
+      "full_repo_loc": 11656,
+      "full_repo_tier1_ratio": 0.003346,
+      "full_repo_tier1_percent": 0.3346
+    },
+    "self_test_passed": 20,
+    "self_test_total": 20
+  },
+  "comparator_and_pin": {
+    "ok": true,
+    "core_pin_verified": true,
+    "comparator_mirror_equal": true,
+    "comparator_hash_recomputed_match": true,
+    "comparator_keyset_exact": true,
+    "comparator_hash": "d5bb25c2d9a14a8aaa72d8de82280df44b3d0aa17a4a9603b7e01240c4c02060",
+    "comparator_files_checked": 22,
+    "comparator_sha_mismatches": [],
+    "sha256sums_verified": true,
+    "sha256sums_entries": 72,
+    "sha256sums_mismatches": [],
+    "sha256sums_missing_required": []
+  },
+  "channel1_ci_fixture": {
+    "ok": true,
+    "verdict": "PASS_CHANNEL1_SKILL_ADMISSION_AUDIT",
+    "scenarios_evaluated": 5,
+    "false_admissions": 0
+  }
+}

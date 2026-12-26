@@ -1,0 +1,51 @@
+{
+  "title": "SkillCert-Frontier: Pure-Init Lean 4.37.0 Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries (arXiv:2611.40028)",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "publication_date": "2026-12-26",
+  "creators": [
+    {
+      "name": "Endres, Jordan D.",
+      "orcid": "0009-0007-1081-324X"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "description": "<p>Pure-<code>Init</code> Lean 4 (v4.37.0, 0 Mathlib, 0 <code>sorry</code>, 0 <code>native_decide</code>, 0 <code>Classical.choice</code>, 0 <code>Quot.sound</code>) formal verification and stdlib-only exact rational Python suite grounded in Sai Praveen Chettupalli &amp; Narahara C. Dingari (<code>arXiv:2611.40028</code>, 2026-11-29), <em>Certifying That an Agent Skill Helps: Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries</em>. Consuming verbatim vendored <code>ConstellationCore v1.8.0</code> (Version DOI <code>10.5281/zenodo.25642332</code>, Concept DOI <code>10.5281/zenodo.25448872</code>) across <strong>8/13 pillars</strong> (<code>RatQ</code>, <code>LinAlg</code>, <code>CertComb</code>, <code>Protocol</code>, <code>CryptoPrim</code>, <code>WireJson</code>, <code>BugCert</code>, <code>RatInterval</code>; 55 canon refs, 0 duplicates), <code>SkillCert-Frontier</code> certifies paired-arm betting wealth, finite-horizon discrete Ville inequality, futility stopping monotonicity, and stale-baseline failure (Prop. 1), Remark 2 stopped e-BH collapse (80%, 73%, 67%, 50% exact thresholds), lineage alpha-spending &amp; online e-LOND simultaneous caps and predictability invariance (Props. 3, 5), constructive <code>RatInterval</code> log/KL brackets, Gibbs' inequality, Theorem 7 price of resubmission-proofness, Corollary 8 harmonic divergence, Proposition 9 uniform &amp; harmonic minimax schedules, Theorem 10 learned Laplace-smoothed schedule under adversarial counts, Theorem 11 level-tuned geometric grid &amp; mixture supermartingale preservation, commit-reveal dual-arm SHA-256 credential verification with <code>Protocol.TransSys</code> anti-abort index consumption, and 8/8 constructive <code>BugCert</code> disproofs (<code>W1–W8</code>).</p><p>Across 18 positive Pure-<code>Init</code> Lean modules under <code>lean/</code> (17 owned + 1 verbatim vendored <code>ConstellationCoreSingle.lean</code>, 65/65 Lake jobs), the suite proves <strong>165</strong> audited project-owned public theorems (<strong>32</strong> zero-axiom <code>[]</code>, <strong>133</strong> <code>[propext]</code>), pins <strong>106</strong> domain theorems with <strong>28</strong> anonymous headline examples in <code>lean/Challenge.lean</code>, refutes <strong>8/8</strong> lowercase negative controls under <code>lean/neg/</code>, verifies <strong>144/144</strong> Lean-emitted exact rational &amp; SHA-256 golden vectors bit-for-bit against pure-Python <code>fractions.Fraction</code> + <code>hashlib.sha256</code> (369 scalar checks, <code>r = 1.0</code>, <code>0.0</code> drift), passes a strictly read-only Channel-1 Connectome audit (<code>?mode=ro</code>, 5 scenarios, <code>0</code> external writes, <code>0 B</code> GPU), and achieves an Anti-Goodhart Dual-TCB Tier-1 boundary of <strong>0.6012%</strong> (39 / 6,487 project-owned LOC ex-vendor; 0-LOC delta vs. <code>rc trust-audit boundary</code> on both Lean 9,686 and Python 1,970; 11,656 full-repo LOC).</p><p><strong>Attribution &amp; Non-Affiliation:</strong> Independent personal research by Jordan D. Endres (ORCID 0009-0007-1081-324X) with AI assistance from Gemini 4 Neon (XHigh); all proofs, parity checks, and audits were independently machine-verified. Not affiliated with, endorsed by, or sponsored by the paper authors, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio. Code is licensed MIT, data/receipts CC0-1.0, and documentation CC-BY-4.0.</p>",
+  "keywords": [
+    "anytime-valid inference",
+    "e-values",
+    "sequential testing",
+    "online false discovery rate",
+    "e-LOND",
+    "e-BH",
+    "resubmission-proof admission",
+    "agent skill registries",
+    "Lean 4",
+    "formal verification",
+    "ConstellationCore",
+    "Palomar"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://jordanendres.com",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25642332",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25448872",
+      "relation": "references",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://arxiv.org/abs/2611.40028",
+      "relation": "references",
+      "scheme": "url"
+    }
+  ]
+}

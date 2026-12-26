@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="SkillCert-Frontier Pure-Init Lean 4.37.0 Verification Banner (Light)">
+  <defs>
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4285F4"/>
+      <stop offset="33%" stop-color="#EA4335"/>
+      <stop offset="66%" stop-color="#FBBC04"/>
+      <stop offset="100%" stop-color="#34A853"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="16" fill="#FFFFFF" stroke="#E0E4EA" stroke-width="2"/>
+  <rect x="0" y="0" width="1200" height="8" rx="4" fill="url(#accentBar)"/>
+  <text x="48" y="64" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="34" font-weight="700" fill="#1A1D24">SkillCert-Frontier</text>
+  <text x="48" y="96" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="16" font-weight="500" fill="#4A5568">Pure-Init Lean 4.37.0 Formalization of Anytime-Valid, Resubmission-Proof &amp; Verifiable Skill Registries (arXiv:2611.40028)</text>
+  <rect x="48" y="118" width="210" height="72" rx="10" fill="#F4F8FF" stroke="#4285F4" stroke-width="1.5"/>
+  <text x="64" y="144" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#1967D2">Pillar 1: Paired Betting</text>
+  <text x="64" y="164" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Prop. 1 Supermartingale</text>
+  <text x="64" y="180" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Discrete Ville &amp; Futility</text>
+  <rect x="272" y="118" width="210" height="72" rx="10" fill="#FFF5F5" stroke="#EA4335" stroke-width="1.5"/>
+  <text x="288" y="144" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#C5221F">Pillar 2: Remark 2 e-BH</text>
+  <text x="288" y="164" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Stopped Overshoot Ceiling</text>
+  <text x="288" y="180" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">80% / 73% / 67% / 50%</text>
+  <rect x="496" y="118" width="210" height="72" rx="10" fill="#FFFBEB" stroke="#F9AB00" stroke-width="1.5"/>
+  <text x="512" y="144" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#B06000">Pillar 3: Lineage e-LOND</text>
+  <text x="512" y="164" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Props. 3 &amp; 5 Union Bound</text>
+  <text x="512" y="180" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">min(a_t, a*q_k) &amp; FDR</text>
+  <rect x="720" y="118" width="210" height="72" rx="10" fill="#F0FDF4" stroke="#34A853" stroke-width="1.5"/>
+  <text x="736" y="144" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#137333">Pillar 4: Entropy Price</text>
+  <text x="736" y="164" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Gibbs, Thm 7, Prop 9</text>
+  <text x="736" y="180" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Thm 10 Learned &amp; Thm 11</text>
+  <rect x="944" y="118" width="208" height="72" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="960" y="144" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="13" font-weight="700" fill="#5B21B6">Pillar 5: Commit-Reveal</text>
+  <text x="960" y="164" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">SHA-256 Dual-Arm Replay</text>
+  <text x="960" y="180" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="12" fill="#334155">Anti-Abort &amp; 8 BugCerts</text>
+  <rect x="48" y="214" width="1104" height="72" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="72" y="244" font-family="Consolas, Menlo, monospace" font-size="14" font-weight="700" fill="#0F172A">165 Theorems (32 [], 133 [propext])  |  106 Palomar Pins (5/5 Kernels)  |  8/8 BugCerts + 8/8 neg/</text>
+  <text x="72" y="270" font-family="Consolas, Menlo, monospace" font-size="13" fill="#334155">ConstellationCore v1.8.0 (55 refs, 8/13 pillars, 0 dup)  |  144/144 Exact Fraction Parity (0.0 drift)  |  Dual-TCB Tier-1: 0.6012%</text>
+</svg>

@@ -1,0 +1,113 @@
+{
+  "schema_version": "skillcert.channel1_audit.v1",
+  "ok": true,
+  "verdict": "PASS_CHANNEL1_SKILL_ADMISSION_AUDIT",
+  "read_only": true,
+  "zero_external_writes": true,
+  "gpu_vram_mib": 0,
+  "telemetry_anchor": {
+    "source_mode": "local_connectome_ev_sqlite_ro",
+    "uri_mode": "ro",
+    "rows_resolved": 75,
+    "empirical_positive_num": 60,
+    "empirical_positive_den": 75,
+    "anchor_sha256": "9f837ffec2ab2a8867ca7f85ac0c38406554df077951d9036b8fb0459e081c21"
+  },
+  "scenarios_evaluated": 5,
+  "false_admissions": 0,
+  "scenarios": [
+    {
+      "scenario_id": "S1_paired_betting_vs_stale_baseline",
+      "alpha": [
+        1,
+        20
+      ],
+      "null_tree_exp_wealth": [
+        1,
+        1
+      ],
+      "null_tree_admit_prob": [
+        1,
+        4
+      ],
+      "futility_tree_admit_prob": [
+        0,
+        1
+      ],
+      "paired_null_wealth": [
+        1,
+        1
+      ],
+      "stale_comparator_wealth": [
+        32,
+        1
+      ],
+      "ville_and_futility_hold": true,
+      "stale_baseline_false_admit_detected": true
+    },
+    {
+      "scenario_id": "S2_remark2_stopped_ebh_collapse_vs_elond",
+      "window_m": 20,
+      "crossed_k": 16,
+      "prpl_half_feasible": false,
+      "ebh_admit_count_16_of_20": 0,
+      "elond_level": [
+        3,
+        200
+      ],
+      "lineage_level": [
+        1,
+        100
+      ],
+      "deployed_level": [
+        1,
+        100
+      ],
+      "simultaneous_caps_hold": true,
+      "stopped_ebh_collapsed_to_zero": true
+    },
+    {
+      "scenario_id": "S3_resubmission_attack_vs_lineage_spending",
+      "retries": 20,
+      "unspent_exceeds_42pct": true,
+      "harmonic_schedule_valid": true,
+      "harmonic_schedule_sum": [
+        1,
+        1
+      ],
+      "lineage_spent_fail_le_alpha": true
+    },
+    {
+      "scenario_id": "S4_learned_schedule_and_level_tuned_grid",
+      "learned_sum": [
+        1,
+        1
+      ],
+      "learned_min_floor_holds": true,
+      "gibbs_kl_lo": [
+        0,
+        1
+      ],
+      "gibbs_kl_hi": [
+        407002,
+        18647
+      ],
+      "gibbs_nonneg": true,
+      "grid_rho": [
+        5,
+        6
+      ],
+      "all_grid_bets_admissible": true
+    },
+    {
+      "scenario_id": "S5_connectome_ev_anchor_and_commit_reveal",
+      "anchor_source_mode": "local_connectome_ev_sqlite_ro",
+      "anchor_counts": [
+        60,
+        75
+      ],
+      "clean_credential_verified": true,
+      "tampered_arm_rejected": true
+    }
+  ]
+}

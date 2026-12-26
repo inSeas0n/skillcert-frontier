@@ -1,0 +1,8 @@
+# Agent Workspace Guidelines (`skillcert-frontier`)
+
+- **Read-Only Vendored Canon & Channel-1:** Never edit `lean/Vendor/ConstellationCoreSingle.lean` (`v1.8.0`, SHA-256 `6c03d106dc17f9a59e4173aea73acaeedc53fd0a3c4b6d0042de9156b7b7d0b9`, DOI `10.5281/zenodo.25642332`, Concept `10.5281/zenodo.25448872`, pinned in `artifacts/constellation_core_pin.json`). `scripts/channel1_connectome_audit.py` is strictly read-only (`?mode=ro`, `0` writes, zero host paths).
+- **Zero-GPU & LF Hygiene:** Set `CUDA_VISIBLE_DEVICES=-1`, `HIPPO_TELEMETRY=0`, `CONNECTOME_DISABLE_LEDGER=1`, `ELAN_NO_UPDATE=1`, `PYTHONUTF8=1`, `PYTHONDONTWRITEBYTECODE=1`. Keep tracked text UTF-8 (no BOM), LF (`\n`), with zero host paths.
+- **Pure-`Init` Lean `4.37.0` (`lake_dir = "lean"`):** Maintain `0` Mathlib, `0 sorry`, `0 native_decide`, `0 Classical.choice`, `0 Quot.sound`, axioms `<= {propext}`, `-DwarningAsError=true -Dwarn.sorry=true`. Run Lake inside `lean/`. Exclude `ConstellationCoreSingle.lean` from Tier-1 TCB (`anti_goodhart_vendor_excluded = true`); keep `lean/neg/neg_01..08.lean` lowercase.
+- **Stdlib Exact Rational Comparator:** Keep `python/skill_cert.py` & `comparator/verify_parity.py` stdlib-only (`Fraction` + `sha256`, `144/144` `r = 1.0`, `0.0` drift), `0` `ruff`/`ty`.
+- **Local-Only Safety:** Never add remotes, push, create GitHub repos, or mint Zenodo DOIs without explicit human sign-off.
+- **Verification:** `(cd lean && lake build)`, `python -B comparator/verify_parity.py --strict`, `python -B scripts/trust_audit.py boundary --repo . --self-test --pretty`, `python -B scripts/verify_all.py --strict`, `ruff check`, `ty check`, `pytest tests/ -v -p no:cacheprovider`.

@@ -1,0 +1,45 @@
+{
+  "@context": "https://w3id.org/codemeta/3.0",
+  "@type": "SoftwareSourceCode",
+  "name": "SkillCert-Frontier: Pure-Init Lean 4.37.0 Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries (arXiv:2611.40028)",
+  "version": "1.0.0",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "license": [
+    "https://spdx.org/licenses/MIT",
+    "https://spdx.org/licenses/CC0-1.0",
+    "https://spdx.org/licenses/CC-BY-4.0"
+  ],
+  "codeRepository": "https://github.com/inSeas0n/skillcert-frontier",
+  "url": "https://jordanendres.com",
+  "programmingLanguage": [
+    "Lean 4",
+    "Python"
+  ],
+  "runtimePlatform": "Lean 4.37.0 (Pure Init) + Python 3 (stdlib only, 0 B GPU)",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-1081-324X",
+      "givenName": "Jordan D.",
+      "familyName": "Endres",
+      "email": "jdendres93@gmail.com",
+      "url": "https://jordanendres.com"
+    }
+  ],
+  "keywords": [
+    "anytime-valid inference",
+    "e-values",
+    "sequential testing",
+    "online false discovery rate",
+    "e-LOND",
+    "e-BH",
+    "resubmission-proof admission",
+    "agent skill registries",
+    "Lean 4",
+    "formal verification",
+    "ConstellationCore",
+    "Palomar"
+  ],
+  "description": "Pure-Init Lean 4.37.0 (0 Mathlib, 0 sorry, 0 Classical.choice, 0 Quot.sound) formal verification and stdlib-only exact rational Python verification suite for Chettupalli & Dingari (arXiv:2611.40028, 2026-11-29), consuming ConstellationCore v1.8.0 across 8/13 pillars (RatQ, LinAlg, CertComb, Protocol, CryptoPrim, WireJson, BugCert, RatInterval; 55 refs, 0 duplicates): 165 project-owned public theorems (32 [], 133 [propext]), 28 Challenge.lean examples / 106 pins, 8/8 constructive BugCert disproofs (W1-W8) + 8/8 neg/ kernel refutations, 144/144 exact rational & SHA-256 golden vectors verified 1:1 (369 scalar checks, r = 1.0, 0.0 drift), read-only Channel-1 Connectome audit (5 scenarios), and 0.6012% Tier-1 Dual-TCB (39 / 6,487 owned LOC; 0-LOC delta vs rc trust-audit boundary). Independent personal research by Jordan D. Endres with AI assistance from Gemini 4 Neon (XHigh); not affiliated with, endorsed by, or sponsored by the paper authors, Google LLC, Google DeepMind, Alphabet Inc., or Springer Nature / Nature Portfolio."
+}

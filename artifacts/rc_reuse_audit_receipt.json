@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "passed": true,
+  "schema_version": "rc.trust_audit.reuse_audit.v1",
+  "zero_write_ro": true,
+  "gpu_vram_mib": 0,
+  "repo": "skillcert-frontier",
+  "pin_status": "PIN_VERIFIED",
+  "pin_version": "1.8.0",
+  "pin_sha256": "6c03d106dc17f9a59e4173aea73acaeedc53fd0a3c4b6d0042de9156b7b7d0b9",
+  "actual_vendor_sha256": "6c03d106dc17f9a59e4173aea73acaeedc53fd0a3c4b6d0042de9156b7b7d0b9",
+  "vendored_rel": "lean/Vendor/ConstellationCoreSingle.lean",
+  "latest_core_version": "1.9.0",
+  "matches_latest_core": false,
+  "project_lean_files": 17,
+  "project_decls_scanned": 273,
+  "vendor_imports_count": 14,
+  "total_canon_refs": 55,
+  "pillars_used": {
+    "ConstellationCore.BugCert": 3,
+    "ConstellationCore.CertComb": 8,
+    "ConstellationCore.CryptoPrim": 5,
+    "ConstellationCore.LinAlg": 9,
+    "ConstellationCore.Protocol": 7,
+    "ConstellationCore.RatInterval": 7,
+    "ConstellationCore.RatQ": 13,
+    "ConstellationCore.WireJson": 3
+  },
+  "duplicate_candidate_count": 0,
+  "duplicate_candidates": [],
+  "error_count": 0,
+  "findings": []
+}
