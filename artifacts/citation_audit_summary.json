@@ -1,0 +1,168 @@
+{
+  "schema_version": "skillcert-citation-audit-summary-v1",
+  "manuscript": "paper/skillcert_frontier.md",
+  "manuscript_commit": "9feca1d46ec8a092f6163664808eb106b07e50aa",
+  "parse_model": "gemini-4-hydrogen-tiered-high",
+  "compare_model": "gemini-4-hydrogen-tiered-high",
+  "claim_model": "gemini-4-hydrogen-tiered-high",
+  "ok": true,
+  "status": "OK",
+  "total_references": 13,
+  "verified_count": 13,
+  "correct_count": 11,
+  "book_and_archive_verified_count": 2,
+  "minor_inconsistency": 0,
+  "major_inconsistency": 0,
+  "fabricated_references": 0,
+  "unresolved_count": 0,
+  "skipped_count": 2,
+  "claim_fact_check": {
+    "fulltext_checked_claims": 43,
+    "supported": 36,
+    "inconclusive": 7,
+    "contradicted": 0,
+    "no_fulltext": 17
+  },
+  "references": [
+    {
+      "ref_id": "ref-1",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Certifying That an Agent Skill Helps: Anytime-Valid, Resubmission-Proof and Verifiable Admission for Skill Registries",
+      "year": "2026",
+      "doi": "10.48550/arxiv.2611.40028",
+      "arxiv_id": "2611.40028",
+      "openalex_id": "W7241938891",
+      "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-2",
+      "status": "SKIPPED",
+      "web_verified": true,
+      "matched_source": "web_search",
+      "title": "\u00c9tude critique de la notion de collectif",
+      "year": "1939",
+      "publisher": "Gauthier-Villars"
+    },
+    {
+      "ref_id": "ref-3",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Estimating means of bounded random variables by betting",
+      "year": "2024",
+      "doi": "10.1093/jrsssb/qkad009",
+      "arxiv_id": null,
+      "openalex_id": "W3126216366",
+      "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-4",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Game-Theoretic Statistics and Safe Anytime-Valid Inference",
+      "year": "2023",
+      "doi": "10.1214/23-sts894",
+      "arxiv_id": null,
+      "openalex_id": "W4388461534",
+      "fulltext_source": null
+    },
+    {
+      "ref_id": "ref-5",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Safe testing",
+      "year": "2024",
+      "doi": "10.1093/jrsssb/qkae011",
+      "arxiv_id": null,
+      "openalex_id": "W4392613287",
+      "fulltext_source": null
+    },
+    {
+      "ref_id": "ref-6",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "False Discovery Rate Control with E-values",
+      "year": "2022",
+      "doi": "10.1111/rssb.12489",
+      "arxiv_id": "2009.02824",
+      "openalex_id": "W4205987659",
+      "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-7",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Online multiple testing with e-values",
+      "year": "2024",
+      "doi": "10.48550/arxiv.2311.06412",
+      "arxiv_id": "2311.06412",
+      "openalex_id": "W4388684564",
+      "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-8",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Time-uniform, nonparametric, nonasymptotic confidence sequences",
+      "year": "2021",
+      "doi": "10.1214/20-aos1991",
+      "arxiv_id": null,
+      "openalex_id": "W3030671780",
+      "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-9",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Online control of the familywise error rate",
+      "year": "2021",
+      "doi": "10.1177/0962280220983381",
+      "arxiv_id": "1910.04900",
+      "openalex_id": "W3120054632",
+      "fulltext_source": "arxiv"
+    },
+    {
+      "ref_id": "ref-10",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "Minimax redundancy for the class of memoryless sources",
+      "year": "1997",
+      "doi": "10.1109/18.556120",
+      "arxiv_id": null,
+      "openalex_id": "W2114874848",
+      "fulltext_source": null
+    },
+    {
+      "ref_id": "ref-11",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "On the complexity of best-arm identification in multi-armed bandit models",
+      "year": "2016",
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": "W3003196782",
+      "fulltext_source": null
+    },
+    {
+      "ref_id": "ref-12",
+      "status": "CORRECT",
+      "matched_source": "openalex",
+      "title": "An Asymptotically Optimal Bandit Algorithm for Bounded Support Models.",
+      "year": "2010",
+      "doi": null,
+      "arxiv_id": null,
+      "openalex_id": "W1699297496",
+      "fulltext_source": null
+    },
+    {
+      "ref_id": "ref-13",
+      "status": "SKIPPED",
+      "local_pin_verified": true,
+      "matched_source": "zenodo_doi_pin",
+      "title": "ConstellationCore v1.8.0: 13-Pillar Pure-Init Lean 4.37.0 Shared Proof Canon",
+      "year": "2026",
+      "doi": "10.5281/zenodo.25642332",
+      "concept_doi": "10.5281/zenodo.25448872"
+    }
+  ]
+}
